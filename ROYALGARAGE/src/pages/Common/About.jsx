@@ -60,13 +60,13 @@ const stats = [
 
 export default function About() {
   return (
-    <main className="w-full container-main">
+    <main className="w-full">
       {/* OUR STORY */}
-      <section className="section py-24">
+      <section className="container-main py-24">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           <div>
             <span className="text-sm uppercase tracking-widest text-amber-600">
-              Our Story / 01
+              Our Story
             </span>
 
             <h1 className="text-5xl md:text-7xl font-bold mt-5">
@@ -88,7 +88,7 @@ export default function About() {
             </p>
           </div>
 
-          <div className="h-[550px] bg-muted rounded-2xl overflow-hidden">
+          <div className="h-137.5 bg-muted rounded-2xl overflow-hidden">
             <img
               src="/images/about/garage.jpg"
               alt="Royal Auto Garage"
@@ -104,8 +104,8 @@ export default function About() {
       </section>
 
       {/* MISSION & VISION */}
-      <section className="section py-24 bg-muted/40">
-        <div className="grid md:grid-cols-2 gap-16">
+      <section className=" py-24 bg-muted/40">
+        <div className=" container-main grid md:grid-cols-2 gap-16">
           <div>
             <span className="text-amber-600 uppercase text-sm tracking-widest">
               Our Purpose
@@ -131,7 +131,7 @@ export default function About() {
       </section>
 
       {/* CORE VALUES */}
-      <section className="section py-24">
+      <section className="container-main py-24">
         <div className="max-w-2xl mb-14">
           <span className="text-amber-600 text-sm uppercase tracking-widest">
             What Defines Us
@@ -155,7 +155,7 @@ export default function About() {
       </section>
 
       {/* OUR IMPACT */}
-      <section className="section py-24 bg-neutral-950 text-white">
+      <section className=" py-24 bg-neutral-950 text-white">
         <div className="text-center mb-16">
           <span className="text-amber-500 uppercase text-sm tracking-widest">
             Our Journey in Numbers
@@ -178,7 +178,7 @@ export default function About() {
       </section>
 
       {/* OUR TEAM */}
-      <section className="section py-24">
+      <section className="container-main py-24">
         <div className="flex justify-between items-end mb-12">
           <div>
             <span className="text-amber-600 text-sm uppercase tracking-widest">
@@ -193,7 +193,7 @@ export default function About() {
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {team.map((person) => (
             <div key={person.role}>
-              <div className="h-[380px] bg-muted rounded-xl overflow-hidden">
+              <div className="h-95 bg-muted rounded-xl overflow-hidden">
                 <img
                   src={person.image}
                   alt={person.name}
@@ -208,8 +208,8 @@ export default function About() {
       </section>
 
       {/* WHY CHOOSE US */}
-      <section className="section py-24 bg-muted/40">
-        <div className="grid md:grid-cols-2 gap-16 items-center">
+      <section className=" py-24 bg-muted/40">
+        <div className=" container-main grid md:grid-cols-2 gap-16 items-center">
           <div>
             <span className="text-amber-600 text-sm uppercase tracking-widest">
               The Royal Difference
@@ -238,7 +238,7 @@ export default function About() {
             </ul>
           </div>
 
-          <div className="h-[500px] rounded-2xl bg-muted overflow-hidden">
+          <div className="h-125 rounded-2xl bg-muted overflow-hidden">
             <img
               src="/images/about/workshop.jpg"
               alt="Automotive service"
@@ -249,7 +249,7 @@ export default function About() {
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="section py-24">
+      <section className=" py-24">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-amber-600 uppercase text-sm tracking-widest">
             Customer Stories
@@ -261,29 +261,31 @@ export default function About() {
 
         {/* Replace with actual customer reviews */}
         <div className="max-w-3xl mx-auto border rounded-2xl p-10 text-center">
-          <p className="text-xl leading-9">
+          {/* <p className="text-xl leading-9">
             Customer testimonials will appear here. Share genuine feedback from
             customers who have experienced our services.
-          </p>
+          </p> */}
         </div>
       </section>
 
       {/* CTA */}
-      <section className="section py-24 bg-amber-600 text-white text-center rounded-2xl">
-        <h2 className="text-4xl md:text-6xl font-bold">
-          Your vehicle deserves the best care.
-        </h2>
-        <p className="mt-6 text-white/80">
-          Experience dependable automotive service with Royal Auto Garage.
-        </p>
+      <section className=" container-main   py-24 ">
+        <div className=" h-95 py-5 flex flex-col  justify-center items-center bg-amber-600 text-white text-center rounded-2xl">
+          <h2 className="text-4xl md:text-6xl font-bold">
+            Your vehicle deserves the best care.
+          </h2>
+          <p className="mt-6 text-white/80">
+            Experience dependable automotive service with Royal Auto Garage.
+          </p>
 
-        <a
-          href="/services"
-          className="inline-flex items-center gap-3 mt-8 px-7 py-4 bg-neutral-950 text-white rounded-full"
-        >
-          Explore Our Services
-          <ArrowUpRight size={20} />
-        </a>
+          <a
+            href="/services"
+            className="inline-flex items-center gap-3 mt-8 px-7 py-4 bg-neutral-950 text-white rounded-full"
+          >
+            Explore Our Services
+            <ArrowUpRight size={20} />
+          </a>
+        </div>
       </section>
     </main>
   );

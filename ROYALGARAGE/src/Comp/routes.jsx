@@ -65,6 +65,7 @@ const Template = lazy(() => import("../pages/Common"));
 const Home = lazy(() => import("../pages/Common/Home"));
 const About = lazy(() => import("../pages/Common/About"));
 const Service = lazy(() => import("../pages/Common/Services"));
+const Products = lazy(() => import("../pages/Common/products"));
 
 // Client
 const HomeClient = lazy(() => import("../pages/clients/HomeClient"));
@@ -151,6 +152,7 @@ export default function AppRoutes() {
           <Route path="home" element={<Home />} />
           <Route path="about" element={<About />} />
           <Route path="services" element={<Service />} />
+          <Route path="products" element={<Products />} />
         </Route>
 
         {/* Authentication / misc */}

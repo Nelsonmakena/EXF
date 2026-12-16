@@ -3,10 +3,9 @@ import { MapPin, Phone, Mail, Clock, ArrowUpRight, Wrench } from "lucide-react";
 
 const companyLinks = [
   { name: "Home", path: "/" },
-  { name: "About Us", path: "/royalgarage/about" },
-  { name: "Our Services", path: "/royalgarage/services" },
-  { name: "Contact Us", path: "/royalgarage/contact" },
-  { name: "Blog", path: "/royalgarage/blog" },
+  { name: "About Us", path: "about" },
+  { name: "Our Services", path: "services" },
+  { name: "Contact Us", path: "contact" },
 ];
 
 const serviceLinks = [
@@ -32,7 +31,7 @@ export default function Footer() {
           <div className="space-y-6">
             <Link to="/" className="inline-flex items-center gap-3">
               <div className="w-12 h-12 rounded-lg bg-accent flex items-center justify-center text-primary">
-                <Wrench size={25} />
+                <Wrench size={25} className="text-white" />
               </div>
 
               <div>

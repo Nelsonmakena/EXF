@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 const links = [
   { name: "Home", path: "/home" },
   { name: "Services", path: "services" },
+  { name: "shop", path: "products" },
   { name: "About", path: "about" },
-  { name: "Blog", path: "blog" },
   { name: "Contact", path: "contact" },
 ];
 
@@ -79,10 +79,12 @@ export default function Nav() {
             <Link
               key={link.path}
               to={link.path}
-              className={`text-sm font-medium transition-colors ${
+              className={`text-sm font-bold capitalize transition-colors ${
                 location.pathname.includes(link.path)
-                  ? "text-header"
-                  : "text-white/80 hover:text-white"
+                  ? scrolled
+                    ? " text-white "
+                    : " text-primary tracking-widest  "
+                  : " text-black"
               }`}
             >
               {link.name}
@@ -102,10 +104,10 @@ export default function Nav() {
           </Button>
 
           <Link
-            to="/royalgarage/services"
+            to="login"
             className="flex items-center gap-2 bg-accent text-white px-5 py-3 rounded-md font-semibold text-sm hover:opacity-90 transition"
           >
-            Book a Service
+            login
             <ArrowUpRight size={17} />
           </Link>
         </div>
