@@ -45,10 +45,9 @@ export const addUser = async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-
     res.json({ success: false, message: "account could not be created " });
   } finally {
-    client.release;
+    client.release();
   }
 };
 
@@ -78,7 +77,7 @@ export const addWorker = async (req, res) => {
     console.log(error.message);
     res.json({ success: false, message: "account could not be created " });
   } finally {
-    client.release;
+    client.release();
   }
 };
 
@@ -108,7 +107,7 @@ export const newAdmin = async (req, res) => {
     console.log(error.message);
     res.json({ success: false, message: "account could not be created " });
   } finally {
-    client.release;
+    client.release();
   }
 };
 
