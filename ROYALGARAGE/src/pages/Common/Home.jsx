@@ -274,8 +274,8 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row gap-5 mt-10">
             <button
-              onClick={() => navigate("/royalgarage/services")}
-              className="px-8 py-4 bg-accent rounded-lg font-semibold text-primary flex items-center justify-center gap-3 hover:opacity-90 active:scale-95 transition"
+              onClick={() => navigate("/services")}
+              className="px-8 py-4 bg-accent rounded-lg font-semibold text-white flex items-center justify-center gap-3 hover:opacity-90 active:scale-95 transition"
             >
               Book a Service
               <ArrowRight size={19} />
@@ -334,9 +334,7 @@ export default function Home() {
               than 100 vehicles weekly.
             </p>
 
-            <SectionLink to="/royalgarage/about">
-              Discover Our Story
-            </SectionLink>
+            <SectionLink to="/about">Discover Our Story</SectionLink>
 
             <div className="grid grid-cols-2 gap-8 pt-8 border-t">
               <div>
@@ -363,7 +361,7 @@ export default function Home() {
             <img
               src={landRover}
               alt="Vehicle at Royal Auto Garage"
-              className="w-full h-[450px] md:h-[580px] object-cover rounded-2xl shadow-xl"
+              className="w-full h-112.5 md:h-145 object-cover rounded-2xl shadow-xl"
             />
 
             <div className="absolute -bottom-6 -left-4 md:-left-8 bg-primary text-primary-foreground p-6 rounded-xl max-w-[220px]">
@@ -398,8 +396,8 @@ export default function Home() {
                   key={item.title}
                   className="bg-card p-7 rounded-xl border border-border hover:shadow-lg transition-shadow"
                 >
-                  <div className="w-14 h-14 rounded-xl bg-accent/20 flex items-center justify-center text-primary">
-                    <Icon size={28} />
+                  <div className="w-14 h-14 rounded-xl bg-accent flex items-center justify-center text-primary">
+                    <Icon size={28} className="text-white" />
                   </div>
 
                   <h3 className="text-xl font-bold mt-7">{item.title}</h3>
@@ -426,9 +424,7 @@ export default function Home() {
             description="From routine maintenance to specialized repairs, we provide solutions that help keep your vehicle in good condition."
           />
 
-          <SectionLink to="/royalgarage/services">
-            View All Services
-          </SectionLink>
+          <SectionLink to="/services">View All Services</SectionLink>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-14">
@@ -438,10 +434,10 @@ export default function Home() {
             return (
               <div
                 key={service.heading}
-                className="bg-card border rounded-xl p-7 flex flex-col min-h-[290px] hover:shadow-lg transition-shadow"
+                className="bg-card border rounded-xl p-7 flex flex-col min-h-72.5 hover:shadow-lg transition-shadow"
               >
-                <div className="w-14 h-14 bg-accent/20 rounded-xl flex items-center justify-center text-primary">
-                  <Icon size={27} />
+                <div className="w-14 h-14 bg-accent rounded-xl flex items-center justify-center text-primary">
+                  <Icon size={27} className="text-white" />
                 </div>
 
                 <h3 className="text-xl font-bold mt-7">{service.heading}</h3>
@@ -482,10 +478,10 @@ export default function Home() {
 
               return (
                 <div key={step.number} className="relative">
-                  <div className="bg-card border rounded-xl p-7 h-full">
+                  <div className="bg-card  shadow-sm rounded-xl p-7 h-full">
                     <div className="flex justify-between items-center">
-                      <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center text-primary">
-                        <Icon size={27} />
+                      <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center text-primary">
+                        <Icon size={27} className="text-white" />
                       </div>
 
                       <span className="text-4xl font-bold text-muted/50">
