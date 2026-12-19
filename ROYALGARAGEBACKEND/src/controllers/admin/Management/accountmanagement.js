@@ -1,10 +1,22 @@
 import { pool } from "../../../../Db.js";
 import { getAccountRoles } from "../../../services/commonservices.js";
+import { validateRequest } from "../../../utilsjs";
 
 //new account role
 
 export const newAccountRole = async (req, res) => {
   const { role_name, role_description } = req.body;
+  const validation = validateRequest({
+    role_name,
+    role_description,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
 
   try {
     const newRole = await pool.query(
@@ -12,7 +24,9 @@ export const newAccountRole = async (req, res) => {
       [role_name, role_description],
     );
     if (newRole.rows.length == 0) {
-      return res.json({ success: false, message: "role was not added" });
+      return res
+        .status(400)
+        .json({ success: false, message: "role was not added" });
     }
     res.status(200).json({
       success: true,
@@ -21,7 +35,9 @@ export const newAccountRole = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "new account role cannot be added" });
   }
 };
 
@@ -35,12 +51,21 @@ export const accountRoles = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({
+      success: false,
+      message: "account role list cannot be displayed",
+    });
   }
 };
 
+//remove account role
 export const deleteAccountRole = async (req, res) => {
   const { account_role_id } = req.params;
+  if (!account_role_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "inavid account role id " });
+  }
   try {
     await pool.query("DELETE FROM account_roles WHERE account_role_id = $1", [
       account_role_id,
@@ -51,7 +76,9 @@ export const deleteAccountRole = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: " account role cannot be deleted " });
   }
 };
 
@@ -71,13 +98,32 @@ export const roleList = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({
+      success: false,
+      message: " employee role list cannot be displayed ",
+    });
   }
 };
 
+//updatinng acount role info
 export const updateRoleInfo = async (req, res) => {
   const { account_role_id } = req.params;
   const { role_name, role_description } = req.body;
+
+  const validation = validateRequest({
+    role_name,
+    role_description,
+  });
+
+  if (!validation.isValid || !account_role_id) {
+    return res.status(400).json({
+      success: false,
+      message: !account_role_id
+        ? " inavalid account role id "
+        : `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
+
   try {
     await pool.query(
       "UPDATE account_roles SET role_name =$1 , role_description = $2  WHERE account_role_id = $3",
@@ -89,23 +135,36 @@ export const updateRoleInfo = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "acount role cannot be updated " });
   }
 };
 
 //adding a new employee  role
 export const addNewRole = async (req, res) => {
   const { role_name, role_description } = req.body;
-  if (Object.keys(req.body).length == 0) {
-    return res.json({ success: false, message: "all fields must be filled" });
+  const validation = validateRequest({
+    role_name,
+    role_description,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
+
   try {
     const role = await pool.query(
       "INSERT INTO roles(role_name,role_description) VALUES ($1,$2) RETURNING *",
       [role_name, role_description],
     );
     if (role.rows.length == 0) {
-      return res.json({ success: false, message: "role was not added" });
+      return res
+        .status(400)
+        .json({ success: false, message: "role was not added" });
     }
 
     res.status(200).json({
@@ -115,7 +174,7 @@ export const addNewRole = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "role cant be added" });
+    res.status(500).json({ success: false, message: "role cant be added" });
   }
 };
 
@@ -123,6 +182,9 @@ export const addNewRole = async (req, res) => {
 
 export const removeRole = async (req, res) => {
   const { role_id } = req.params;
+  if (!role_id) {
+    return res.status(400).json({ success: false, message: "inavid role id " });
+  }
   try {
     const remove = await pool.query(
       "DELETE FROM roles where role_id = $1 RETURNING * ",
@@ -135,7 +197,7 @@ export const removeRole = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "role cant be deleted" });
+    res.status(500).json({ success: false, message: "role cant be deleted" });
   }
 };
 
@@ -179,13 +241,21 @@ export const accountsList = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "list cant be displayed " });
+    res
+      .status(500)
+      .json({ success: false, message: "list cant be displayed " });
   }
 };
+
 // single account view
 
 export const singleAccountView = async (req, res) => {
   const { account_id } = req.params;
+  if (!account_id) {
+    return res
+      .status(400)
+      .json({ succes: false, message: "invalid account id " });
+  }
   try {
     const response = await pool.query(
       `SELECT r.role_name , a.account_id , e.first_name , e.last_name , c.first_name ,c.last_name , a.email , a.is_active , a.created_at  FROM accounts a LEFT JOIN employee e ON a.account_id = e.account_id LEFT JOIN client c ON c.account_id = a.account_id  
@@ -197,7 +267,7 @@ export const singleAccountView = async (req, res) => {
     res.status(200).json({ success: true, data: response.rows[0] });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "info cant be fetched " });
+    res.status(500).json({ success: false, message: "info cant be fetched " });
   }
 };
 
@@ -205,7 +275,18 @@ export const singleAccountView = async (req, res) => {
 
 export const accountAltering = async (req, res) => {
   const { account_id, state } = req.body;
-  console.log(state);
+
+  const validation = validateRequest({
+    ccount_id,
+    state,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
 
   try {
     const response = await pool.query(
@@ -218,6 +299,8 @@ export const accountAltering = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "account cannot be deactivated " });
+    res
+      .status(500)
+      .json({ success: false, message: "account cannot be deactivated " });
   }
 };

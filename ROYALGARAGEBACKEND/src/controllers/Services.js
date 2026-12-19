@@ -1,5 +1,5 @@
-import express from "express";
 import { pool } from "../../Db.js";
+import { validateRequest } from "../utilsjs";
 
 export const getServicesCategories = async (req, res) => {
   try {
@@ -7,19 +7,24 @@ export const getServicesCategories = async (req, res) => {
     res.status(200).json({ success: "true", data: response.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "list cannot be displayed" });
   }
 };
 
+// service list
 export const getServices = async (req, res) => {
   try {
     const services = await pool.query(
       "SELECT * FROM services ORDER BY service_name ASC ",
     );
-    res.status(201).json({ success: true, data: services.rows });
+    res.status(200).json({ success: true, data: services.rows });
   } catch (error) {
     console.log(error.message);
-    res.status(400).json(error.message);
+    res
+      .status(500)
+      .json({ success: false, message: "service list cant be displayed " });
   }
 };
 
@@ -34,8 +39,20 @@ export const addService = async (req, res) => {
     service_image,
   } = req.body;
 
-  if (Object.keys(req.body).length === 0) {
-    return res.json("null info ");
+  const validation = validateRequest({
+    service_name,
+    service_price,
+    service_description,
+    service_discount,
+    service_category_id,
+    service_image,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
   try {
     const newService = await pool.query(
@@ -50,7 +67,9 @@ export const addService = async (req, res) => {
       ],
     );
     if (newService.rows.length === 0) {
-      return res.json({ success: false, message: "service cant be added" });
+      return res
+        .status(400)
+        .json({ success: false, message: "service cant be added" });
     }
     res
       .status(200)
@@ -58,14 +77,14 @@ export const addService = async (req, res) => {
   } catch (error) {
     console.log(error.message);
 
-    res.json({ success: false, message: "service cannot be added " });
+    res
+      .status(500)
+      .json({ success: false, message: "service cannot be added " });
   }
 };
 
 export const updateService = async (req, res) => {
   const { service_id } = req.params;
-  console.log(req.body);
-
   const {
     service_name,
     service_price,
@@ -74,6 +93,24 @@ export const updateService = async (req, res) => {
     service_category_id,
     service_image,
   } = req.body;
+
+  const validation = validateRequest({
+    service_name,
+    service_price,
+    service_description,
+    service_discount,
+    service_category_id,
+    service_image,
+  });
+
+  if (!validation.isValid || !service_id) {
+    return res.status(400).json({
+      success: false,
+      message: !service_id
+        ? "inavid service id "
+        : `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
 
   try {
     const UpdatedService = await pool.query(
@@ -93,14 +130,17 @@ export const updateService = async (req, res) => {
       .json({ success: true, message: "service updated successfully" });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "service cannot be added " });
   }
 };
 
+//deletingin a service
 export const deleteService = async (req, res) => {
   const { service_id } = req.params;
   if (!service_id) {
-    return res.json({ message: "invalid service id " });
+    return res.status(400).json({ message: "invalid service id " });
   }
   try {
     const checkService = await pool.query(
@@ -108,7 +148,7 @@ export const deleteService = async (req, res) => {
       [service_id],
     );
     if (checkService.rows.length !== 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         message: "service cannot be removed ",
       });
@@ -118,7 +158,9 @@ export const deleteService = async (req, res) => {
       [service_id],
     );
     if (removeService.rows.length === 0) {
-      return res.json({ success: false, message: "product not found " });
+      return res
+        .status(400)
+        .json({ success: false, message: "service not found " });
     }
     res.status(200).json({
       success: true,
@@ -126,7 +168,9 @@ export const deleteService = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "service cannot be deleted " });
   }
 };
 
@@ -134,7 +178,17 @@ export const deleteService = async (req, res) => {
 
 export const newServiceCategory = async (req, res) => {
   const { name, description } = req.body;
-  console.log(req.body);
+  const validation = validateRequest({
+    name,
+    description,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
 
   try {
     const response = await pool.query(
@@ -147,6 +201,8 @@ export const newServiceCategory = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "service category cant be created " });
+    res
+      .status(500)
+      .json({ success: false, message: "service category cant be created " });
   }
 };

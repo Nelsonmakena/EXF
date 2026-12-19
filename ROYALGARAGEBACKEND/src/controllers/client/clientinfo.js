@@ -1,4 +1,5 @@
 import { pool } from "../../../Db.js";
+import { validateRequest } from "../../utilsjs";
 
 ///adding a new client record
 
@@ -13,6 +14,24 @@ export const newClientRecord = async (req, res) => {
     vehicle_color,
     license_plate,
   } = req.body;
+
+  const validation = validateRequest({
+    first_name,
+    second_name,
+    last_name,
+    phone_number,
+    vehicle_model,
+    vehicle_brand,
+    vehicle_color,
+    license_plate,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
   const client = await new pool.connect();
   try {
     await client.query("BEGIN");
@@ -32,9 +51,12 @@ export const newClientRecord = async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-    res.json({ success: false, message: "internal server error" });
+    res.status(500).json({
+      success: false,
+      message: "new walk in customer cannot be added",
+    });
   } finally {
-    client.release;
+    client.release();
   }
 };
 
@@ -128,13 +150,20 @@ export const Clients = async (req, res) => {
     res.status(200).json({ success: true, data: results });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "internal server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "client list cannot be displayed" });
   }
 };
 
+//single client info
 export const clientInfo = async (req, res) => {
   const { client_id } = req.params;
-  console.log(client_id);
+  if (!client_id) {
+    return res
+      .status(500)
+      .json({ success: false, message: "inavid client id " });
+  }
 
   try {
     const client = await pool.query(
@@ -205,6 +234,8 @@ j.job_id,job_services_id,service_name ,appointment_day,c.created_at,added_at ,ph
     res.status(200).json({ success: true, data: results, raw: client.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "internal server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "client info cannot be displayed" });
   }
 };

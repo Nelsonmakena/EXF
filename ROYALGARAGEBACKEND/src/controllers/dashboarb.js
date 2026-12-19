@@ -9,7 +9,9 @@ export const totalNumbers = async (req, res) => {
     res.status(200).json({ success: true, data: response.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "info cannot be retrivied" });
   }
 };
 
@@ -17,9 +19,7 @@ export const totalNumbers = async (req, res) => {
 
 export const TotalNumbersClient = async (req, res) => {
   const { client_id } = req.userinfo;
-  if (!client_id) {
-    return res.json({ success: false, message: "access denied" });
-  }
+
   try {
     const response = await pool.query(
       "SELECT COUNT (*) AS vehicles_number FROM vehicle WHERE client_id  = $1 ",
@@ -28,6 +28,8 @@ export const TotalNumbersClient = async (req, res) => {
     res.status(200).json({ success: true, data: response.rows[0] });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "info cannot be retrivied" });
   }
 };

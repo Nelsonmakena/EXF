@@ -3,9 +3,20 @@ import { pool } from "../../Db.js";
 // client
 // posting jobs(client getting a job )
 export const job = async (req, res) => {
-  const { client_id } = req.userinfo;
-
   const { vehicle_id, appointment_day, service_id } = req.body;
+
+  const validation = validateRequest({
+    vehicle_id,
+    appointment_day,
+    service_id,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
   let job_id;
   const client = await pool.connect();
   try {
@@ -30,7 +41,7 @@ export const job = async (req, res) => {
       [job_id, service_id],
     );
     if (checkServiceStatus.rows.length !== 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         message: "service already in progress",
       });
@@ -57,7 +68,9 @@ export const job = async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-    res.json({ success: false, message: "service cannot be created" });
+    res
+      .status(500)
+      .json({ success: false, message: "service cannot be created" });
   } finally {
     client.release();
   }
@@ -67,9 +80,7 @@ export const job = async (req, res) => {
 
 export const getAllJobs = async (req, res) => {
   const { client_id } = req.userinfo;
-  if (!client_id) {
-    console.log("access denied");
-  }
+
   try {
     const job = await pool.query(
       " SELECT * FROM jobs JOIN vehicle ON jobs.vehicle_id = vehicle.vehicle_id   WHERE client_id=$1 ORDER BY appointment_day ASC",
@@ -78,12 +89,21 @@ export const getAllJobs = async (req, res) => {
     res.status(200).json({ success: true, data: job.rows });
   } catch (error) {
     console.log(error.message);
+    res
+      .status(500)
+      .json({ success: false, message: "job list cannot be displayed" });
   }
 };
+
 // getting details for a specific job client
 
 export const jobInfo = async (req, res) => {
   const { job_id } = req.params;
+  if (!job_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "job id misssing " });
+  }
 
   try {
     const jobDetails = await pool.query(
@@ -130,7 +150,10 @@ export const jobInfo = async (req, res) => {
     res.status(200).json({ success: true, data: results });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({
+      success: false,
+      message: "job info cannot be diplayer internal server error",
+    });
   }
 };
 
@@ -153,7 +176,7 @@ export const billing = async (req, res) => {
     console.log(billingItems.rows);
 
     if (!billingItems.length) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         message: "NO billing items at the moment",
       });
@@ -172,7 +195,7 @@ export const billing = async (req, res) => {
     );
 
     if (!addBillingItems.length) {
-      return res.json({ success: false, message: "error ocured" });
+      return res.status(400).json({ success: false, message: "error ocured" });
     }
 
     is_it_billed = true;
@@ -190,7 +213,7 @@ export const billing = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({ success: false, message: "server error" });
   }
 };
 
@@ -199,9 +222,7 @@ export const billing = async (req, res) => {
 ///fetch job list for an employee assigned to him
 export const employeeJobList = async (req, res) => {
   const { employee_id } = req.userinfo;
-  if (!employee_id) {
-    return res.json({ success: false, message: "access denied" });
-  }
+
   try {
     const response = await pool.query(
       `SELECT * 
@@ -237,16 +258,16 @@ export const employeeJobList = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: " job list cannot be diplayed " });
   }
 };
 
 // list of all accepted ie in progress job for employee
 export const InProgressEmployee = async (req, res) => {
   const { employee_id } = req.userinfo;
-  if (!employee_id) {
-    return res.json({ success: false, message: "access denied" });
-  }
+
   try {
     const response = await pool.query(
       `SELECT * 
@@ -264,19 +285,26 @@ export const InProgressEmployee = async (req, res) => {
     console.log(response);
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "list cannnot be displayed" });
   }
 };
 
 //employee accepting a job
 export const acceptJob = async (req, res) => {
   const { employee_id } = req.userinfo;
-  if (!employee_id) {
-    return res.json({ success: false, message: "access denied" });
-  }
+
   const { assignment_id } = req.body;
-  if (!req.body) {
-    return res.json("all filled must be filled");
+  const validation = validateRequest({
+    assignment_id,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
   const date = Date().split("G", 1).toString();
 
@@ -287,7 +315,9 @@ export const acceptJob = async (req, res) => {
     );
 
     if (checkId.rows.length == 0) {
-      return res.json({ success: false, message: "service cant be accepted" });
+      return res
+        .status(400)
+        .json({ success: false, message: "service cant be accepted" });
     }
     const updateJobService = await pool.query(
       `UPDATE service_assignment
@@ -306,17 +336,26 @@ export const acceptJob = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({ success: false, message: "job cant be accepted" });
   }
 };
 
 // job status updater
 export const updateJobStatus = async (req, res) => {
   const { employee_id } = req.userinfo;
-  if (!employee_id) {
-    return res.json({ success: false, message: "access denied" });
-  }
+
   const { trackStatus, job_services_id } = req.body;
+  const validation = validateRequest({
+    trackStatus,
+    job_services_id,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
   try {
     const updateStatus = await pool.query(
       "INSERT INTO job_services_tracking (job_service_id,track_status) VALUES($1,$2)",
@@ -328,7 +367,7 @@ export const updateJobStatus = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({ success: false, message: "server error" });
   }
 };
 
@@ -386,10 +425,12 @@ export const AllJobs = async (req, res) => {
 
       return acc;
     }, []);
-    res.status(200).json({ success: true, data: result, row: job.rows });
+    res.status(200).json({ success: true, data: result });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "internal server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "jobs list cannot be diplayed" });
   }
 };
 
@@ -472,7 +513,9 @@ WHERE service_assignment.employee_id IS NOT NULL;`,
     res.status(200).json({ success: true, data: result, raw: response.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "list cannot be displayed" });
   }
 };
 
@@ -480,9 +523,16 @@ WHERE service_assignment.employee_id IS NOT NULL;`,
 
 export const assignJob = async (req, res) => {
   const { employee_id, job_services_id } = req.body;
+  const validation = validateRequest({
+    employee_id,
+    job_services_id,
+  });
 
-  if (Object.keys(req.body).length == 0) {
-    return res.json("all fields are required");
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
 
   try {
@@ -492,7 +542,9 @@ export const assignJob = async (req, res) => {
     );
 
     if (checkAssigned.rows.length > 0) {
-      return res.json({ success: false, message: "service already assigned" });
+      return res
+        .status(400)
+        .json({ success: false, message: "service already assigned" });
     }
 
     const assignJob = await pool.query(
@@ -510,7 +562,9 @@ export const assignJob = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "servicec cannot be assigned " });
   }
 };
 
@@ -519,7 +573,7 @@ export const assignJob = async (req, res) => {
 export const jobDetails = async (req, res) => {
   const { job_id } = req.params;
   if (!job_id) {
-    return res.json({ success: false, message: "invalid job_id" });
+    return res.status(400).json({ success: false, message: "invalid job_id" });
   }
   try {
     const response = await pool.query(
@@ -581,6 +635,8 @@ export const jobDetails = async (req, res) => {
     res.status(200).json({ success: true, data: result, raw: response.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "job info  not available" });
   }
 };

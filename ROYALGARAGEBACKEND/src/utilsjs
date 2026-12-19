@@ -1,12 +1,22 @@
-//validations functions
+export function validateRequest(fields) {
+  const missingFields = Object.entries(fields)
+    .filter(([key, value]) => {
+      if (value === undefined || value === null) return true;
 
-export const isEmptyBody = (body) => {
-  return !body || Object.keys(body).length === 0;
-};
+      if (typeof value === "string") {
+        return value.trim() === "";
+      }
 
-export const missingFields = (body, requiredFields) => {
-  return requiredFields.filter(
-    (field) =>
-      body[field] === undefined || body[field] === null || body[field] === "",
-  );
-};
+      if (Array.isArray(value)) {
+        return value.length === 0;
+      }
+
+      return false;
+    })
+    .map(([key]) => key);
+
+  return {
+    isValid: missingFields.length === 0,
+    missingFields,
+  };
+}

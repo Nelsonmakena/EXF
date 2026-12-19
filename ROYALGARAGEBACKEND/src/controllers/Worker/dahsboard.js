@@ -2,9 +2,7 @@ import { pool } from "../../../Db.js";
 
 export const totalAssigned = async (req, res) => {
   const { employee_id } = req.userinfo;
-  if (!employee_id) {
-    return res.json({ success: false, message: "access denied" });
-  }
+
   try {
     const count = await pool.query(
       `SELECT
@@ -16,6 +14,6 @@ export const totalAssigned = async (req, res) => {
     res.status(200).json({ success: true, data: count.rows[0] });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({ success: false, message: "server error" });
   }
 };

@@ -9,15 +9,20 @@ export const VehicleAssessmentList = async (req, res) => {
         JOIN vehicle v ON v.vehicle_id=j.vehicle_id Where vg.in_garage =$1  `,
       [false],
     );
-    res.json({ success: true, data: response.rows });
+    res.status(200).json({ success: true, data: response.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "list cant be displayed" });
+    res.status(500).json({ success: false, message: "list cant be displayed" });
   }
 };
 
 export const singleAssessmentItem = async (req, res) => {
   const { garage_id } = req.params;
+  if (!garage_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "invalid garage od " });
+  }
   try {
     const response = await pool.query(
       `
@@ -56,24 +61,34 @@ export const singleAssessmentItem = async (req, res) => {
       });
       return acc;
     }, {});
-    res.json({ success: true, data: responseData });
+    res.status(200).json({ success: true, data: responseData });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "error details not available" });
+    res
+      .status(500)
+      .json({ success: false, message: "error details not available" });
   }
 };
 
 //confirmation of vehicle in garage
 export const vehicleConfirmation = async (req, res) => {
   const { garage_id } = req.body;
+  if (!garage_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "invalid garage od " });
+  }
+
   try {
     const response = await pool.query(
       "UPDATE vehicle_in_garage SET in_garage = $1 , time_entered=CURRENT_TIMESTAMP  WHERE garage_id = $2",
       ["true", garage_id],
     );
-    res.json({ success: true, message: "confirmed " });
+    res.status(200).json({ success: true, message: "confirmed " });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "vehicle cant be confirmed" });
+    res
+      .status(500)
+      .json({ success: false, message: "vehicle cant be confirmed" });
   }
 };

@@ -1,5 +1,6 @@
 import express from "express";
 import { pool } from "../../../Db.js";
+import { validateRequest } from "../../utilsjs";
 
 /// adding a new vehicle
 
@@ -8,10 +9,18 @@ export const addVehicle = async (req, res) => {
   const { vehicle_model, vehicle_brand, vehicle_color, license_plate } =
     req.body;
 
-  if (Object.keys(req.body).length === 0) {
-    return res
-      .status(401)
-      .json({ success: false, message: "all fields must be filled" });
+  const validation = validateRequest({
+    vehicle_model,
+    vehicle_brand,
+    vehicle_color,
+    license_plate,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
 
   try {
@@ -37,7 +46,9 @@ export const addVehicle = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "new vehicle cannot be added" });
   }
 };
 
@@ -87,7 +98,9 @@ export const getVehicles = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "vehicle list cannot be dispalyed" });
   }
 };
 
@@ -96,8 +109,10 @@ export const getVehicles = async (req, res) => {
 export const deleteVehicle = async (req, res) => {
   const { client_id } = req.userinfo;
   const { vehicle_id } = req.body;
-  if (!client_id) {
-    return res.json({ success: false, message: "access denied" });
+  if (!vehicle_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "inavid vehicle id " });
   }
 
   try {
@@ -106,7 +121,9 @@ export const deleteVehicle = async (req, res) => {
       [vehicle_id, client_id],
     );
     if (checkVehicle.rows.length == 0) {
-      return res.json({ success: false, message: "vehicle not found" });
+      return res
+        .status(400)
+        .json({ success: false, message: "vehicle not found" });
     }
     //first check you cannot remove a vehicle with active job from the system
 
@@ -115,7 +132,7 @@ export const deleteVehicle = async (req, res) => {
       [vehicle_id, client_id],
     );
     if (delet.rows.length == 0) {
-      return res.json({
+      return res.status(400).json({
         success: false,
         message: "vehicle cannot be removed",
       });
@@ -127,6 +144,8 @@ export const deleteVehicle = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "vehicle cannot be removed" });
   }
 };

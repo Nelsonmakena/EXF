@@ -1,22 +1,29 @@
 import jwt from "jsonwebtoken";
 import { ENV } from "../../env.js";
+
 export const authenticateMiddleware = (req, res, next) => {
   const token = req.cookies.token;
 
   if (!token) {
-    return res.status(401).json({ success: false, message: "access denied" });
+    return res.status(400).json({ success: false, message: "access denied" });
   }
 
   // decoding the token info
   try {
     const decodedToken = jwt.verify(token, ENV.JWT_SECRET_KEY);
+    if (!decodedToken) {
+      return res
+        .status(401)
+        .json({ success: false, message: "inavid token info" });
+    }
     req.userinfo = decodedToken;
     next();
   } catch (error) {
     console.log(error.message);
-    return res.json({ success: false, message: "unknown token info" });
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
+
 //normal admin
 
 export const adminChecker = (req, res, next) => {
@@ -26,13 +33,13 @@ export const adminChecker = (req, res, next) => {
     if (role === "admin") {
       return next();
     }
-    return res.json({
+    return res.status(401).json({
       success: false,
       message: "access denied you don't have the privileges",
     });
   } catch (error) {
     console.log(error.message);
-    return res.json({ success: false, message: "error" });
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -44,12 +51,13 @@ export const superAdminChecker = (req, res, next) => {
     if (role === "super_admin") {
       return next();
     }
-    return res.json({
+    return res.status(401).json({
       success: false,
       message: "access denied you don't have the privileges",
     });
   } catch (error) {
     console.log(error.message);
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -62,12 +70,13 @@ export const workerChecker = (req, res, next) => {
     if (role === "employee") {
       return next();
     }
-    return res.json({
+    return res.status(401).json({
       success: false,
       message: "access denied you don't have the privileges",
     });
   } catch (error) {
     console.log(error.message);
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 export const assessmentRole = (req, res, next) => {
@@ -77,12 +86,13 @@ export const assessmentRole = (req, res, next) => {
     if (employee_role === "assessments") {
       return next();
     }
-    return res.json({
+    return res.status(401).json({
       success: false,
       message: "access denied you don't have the privileges",
     });
   } catch (error) {
     console.log(error.message);
+    return res.status(500).json({ success: false, message: error.message });
   }
 };
 
@@ -95,11 +105,12 @@ export const CommonChecker = (req, res, next) => {
     if (role === "super_admin" || role === "admin") {
       return next();
     }
-    return res.json({
+    return res.status(401).json({
       success: false,
       message: "access denied you don't have the privileges",
     });
   } catch (error) {
     console.log(error.message);
+    return res.status(500).json({ success: false, message: error.message });
   }
 };

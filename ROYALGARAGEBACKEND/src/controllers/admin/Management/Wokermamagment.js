@@ -1,18 +1,5 @@
 import { pool } from "../../../../Db.js";
-import express from "express";
-import { ENV } from "../../../../env.js";
-import bcrypt from "bcryptjs";
-import { getAccountRoles } from "../../../services/commonservices.js";
 
-//single role info
-
-export const singleRole = async (req, res) => {
-  try {
-  } catch (error) {
-    console.log(error.message);
-    res.json({ success: false, message: "server error" });
-  }
-};
 // fetching all worker list
 export const workers = async (req, res) => {
   try {
@@ -59,6 +46,9 @@ export const workers = async (req, res) => {
     res.status(200).json({ success: true, data: results });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({
+      success: false,
+      message: "list of employees cannot be displayed",
+    });
   }
 };

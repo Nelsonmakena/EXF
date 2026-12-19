@@ -1,5 +1,6 @@
 import { pool } from "../../../Db.js";
 import bcrypt from "bcryptjs";
+import { validateRequest } from "../../utilsjs";
 
 // common end point for updating worker profile settings
 
@@ -16,11 +17,11 @@ export const profile = async (req, res) => {
     res.status(200).json({ success: true, data: employee.rows });
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res.status(500).json({ success: false, message: "server error" });
   }
 };
 
-//new worker data
+//adding the complete employe data perdonal route fro employye to update their data
 
 export const newEmployeeData = async (req, res) => {
   const { employee_id, account_id } = req.user_info;
@@ -32,6 +33,22 @@ export const newEmployeeData = async (req, res) => {
     medicalCondition,
     nextOfKeen,
   } = req.body;
+
+  const validation = validateRequest({
+    first_name,
+    second_name,
+    last_name,
+    phone_number,
+    medicalCondition,
+    nextOfKeen,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
 
   const client = await pool.connect();
 
@@ -106,7 +123,7 @@ export const newEmployeeData = async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-    res.json({
+    res.status(500).json({
       success: false,
       message: "personal information cannot be added try again ",
     });
@@ -119,10 +136,23 @@ export const newEmployeeData = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   const { employee_id, account_id } = req.userinfo;
-  if (!employee_id && !account_id) {
-    return res.json({ success: false, message: "server error " });
-  }
+
   const { first_name, second_name, last_name, phoneNumber, address } = req.body;
+
+  const validation = validateRequest({
+    first_name,
+    second_name,
+    last_name,
+    phoneNumber,
+    address,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
   try {
     const updatedProfile = await pool.query(
       "INSERT INTO employee (first_name,second_name,last_name, phone_number,address ) values($1,$2,$3,$4,$5) WHERE employee_id = $4 RETURNING *",
@@ -133,7 +163,7 @@ export const updateProfile = async (req, res) => {
       .json({ success: true, message: "profile updated successfully" });
   } catch (error) {
     console.log(error.message);
-    res.json({
+    res.status(500).json({
       success: false,
       message: "profile info cannot be updated now ",
     });
@@ -145,8 +175,17 @@ export const updateProfile = async (req, res) => {
 export const updatePassword = async (req, res) => {
   const { account_id, employee_id } = req.userinfo;
   const { password, newPassword } = req.body;
-  if (!account_id) {
-    return res.json({ success: false, message: "server error " });
+
+  const validation = validateRequest({
+    password,
+    newPassword,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
 
   try {
@@ -162,10 +201,14 @@ export const updatePassword = async (req, res) => {
       ]);
       res.status(200).json({ success: true, message: "password changed" });
     } else {
-      res.json({ success: false, message: "passwords don't match" });
+      res
+        .status(400)
+        .json({ success: false, message: "passwords don't match" });
     }
   } catch (error) {
     console.log(error.message);
-    res.json({ success: false, message: "server error" });
+    res
+      .status(500)
+      .json({ success: false, message: "pasword cannot be changed" });
   }
 };
