@@ -20,9 +20,8 @@ const DbConnection = async () => {
   } catch (err) {
     console.error(" Database connection failed");
     console.error(err.message);
-
     process.exit(1);
   }
 };
 
-export { pool, DbConnection };
+export { pool };

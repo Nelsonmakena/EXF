@@ -1,18 +1,11 @@
 import express from "express";
-import {
-  profileData,
-  updateProfile,
-  newAddress,
-} from "../controllers/client/profile.js";
+import { profileData, updateProfile, newAddress } from "../controllers/client/profile.js";
 import { authenticateMiddleware } from "../middlewares/authenicationmidleware.js";
-import {
-  addVehicle,
-  getVehicles,
-  deleteVehicle,
-} from "../controllers/client/vehicle.js";
+import { addVehicle, getVehicles, deleteVehicle } from "../controllers/client/vehicle.js";
 import { job, getAllJobs, billing, jobInfo } from "../controllers/jobs.js";
 import { TotalNumbersClient } from "../controllers/dashboarb.js";
 import { appointmentsDatesList } from "../controllers/appointmentsdates.js";
+import { validateUUID } from "../middlewares/uuidValidation.js";
 const Router = express.Router();
 Router.use(authenticateMiddleware);
 
@@ -52,7 +45,7 @@ Router.get("/jobs", getAllJobs);
 
 // info for a job
 
-Router.get("/jobs/:job_id", jobInfo);
+Router.get("/jobs/:job_id", validateUUID("job_id"), jobInfo);
 
 //fetch billing
 

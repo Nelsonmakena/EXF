@@ -1,5 +1,6 @@
 import { pool } from "../../../Db.js";
 import bcrypt from "bcryptjs";
+import { validateRequest } from "../../utilsjs";
 
 // common end point for updating worker profile settings
 
@@ -8,30 +9,35 @@ import bcrypt from "bcryptjs";
 export const profile = async (req, res) => {
   const { employee_id } = req.userinfo;
 
-  try {
-    const employee = await pool.query(
-      "SELECT first_name,second_name,last_name,phone_number,address,email FROM employee WHERE employee_id = $1",
-      [employee_id],
-    );
-    res.status(200).json({ success: true, data: employee.rows });
-  } catch (error) {
-    console.log(error.message);
-    res.json({ success: false, message: "server error" });
-  }
+  const employee = await pool.query(
+    "SELECT first_name,second_name,last_name,phone_number,address,email FROM employee WHERE employee_id = $1",
+    [employee_id],
+  );
+  res.status(200).json({ success: true, data: employee.rows });
 };
 
-//new worker data
+//adding the complete employe data perdonal route fro employye to update their data
 
 export const newEmployeeData = async (req, res) => {
   const { employee_id, account_id } = req.user_info;
-  const {
+  const { first_name, second_name, last_name, phone_number, medicalCondition, nextOfKeen } =
+    req.body;
+
+  const validation = validateRequest({
     first_name,
     second_name,
     last_name,
     phone_number,
     medicalCondition,
     nextOfKeen,
-  } = req.body;
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
+  }
 
   const client = await pool.connect();
 
@@ -39,10 +45,10 @@ export const newEmployeeData = async (req, res) => {
     await client.query("BEGIN");
     //inserting a medical condtion if there is
     if (medicalCondition) {
-      await client.query(
-        "INSERT INTO  medicalcondition  (condtion , employee_id) VALUES ($1,$2)",
-        [medicalCondition, employee_id],
-      );
+      await client.query("INSERT INTO  medicalcondition  (condtion , employee_id) VALUES ($1,$2)", [
+        medicalCondition,
+        employee_id,
+      ]);
     }
     await client.query(
       `UPDATE employee
@@ -106,10 +112,7 @@ export const newEmployeeData = async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-    res.json({
-      success: false,
-      message: "personal information cannot be added try again ",
-    });
+    return next(error);
   } finally {
     client.release();
   }
@@ -119,25 +122,29 @@ export const newEmployeeData = async (req, res) => {
 
 export const updateProfile = async (req, res) => {
   const { employee_id, account_id } = req.userinfo;
-  if (!employee_id && !account_id) {
-    return res.json({ success: false, message: "server error " });
-  }
+
   const { first_name, second_name, last_name, phoneNumber, address } = req.body;
-  try {
-    const updatedProfile = await pool.query(
-      "INSERT INTO employee (first_name,second_name,last_name, phone_number,address ) values($1,$2,$3,$4,$5) WHERE employee_id = $4 RETURNING *",
-      [first_name, second_name, last_name, phoneNumber, address, employee_id],
-    );
-    res
-      .status(200)
-      .json({ success: true, message: "profile updated successfully" });
-  } catch (error) {
-    console.log(error.message);
-    res.json({
+
+  const validation = validateRequest({
+    first_name,
+    second_name,
+    last_name,
+    phoneNumber,
+    address,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
       success: false,
-      message: "profile info cannot be updated now ",
+      message: `Please provide all required fields  ${validation.missingFields}`,
     });
   }
+
+  const updatedProfile = await pool.query(
+    "INSERT INTO employee (first_name,second_name,last_name, phone_number,address ) values($1,$2,$3,$4,$5) WHERE employee_id = $4 RETURNING *",
+    [first_name, second_name, last_name, phoneNumber, address, employee_id],
+  );
+  res.status(200).json({ success: true, message: "profile updated successfully" });
 };
 
 //update password
@@ -145,27 +152,28 @@ export const updateProfile = async (req, res) => {
 export const updatePassword = async (req, res) => {
   const { account_id, employee_id } = req.userinfo;
   const { password, newPassword } = req.body;
-  if (!account_id) {
-    return res.json({ success: false, message: "server error " });
+
+  const validation = validateRequest({
+    password,
+    newPassword,
+  });
+
+  if (!validation.isValid) {
+    return res.status(400).json({
+      success: false,
+      message: `Please provide all required fields  ${validation.missingFields}`,
+    });
   }
 
-  try {
-    const findAccount = await pool.query(
-      "SELECT password_hash FROM accounts WHERE account_id = $1",
-      [account_id],
-    );
+  const findAccount = await pool.query("SELECT password_hash FROM accounts WHERE account_id = $1", [
+    account_id,
+  ]);
 
-    if (bcrypt.compareSync(password, findAccount.rows[0].password_hash)) {
-      const newPasswordHash = bcrypt.hashSync(newPassword, 10);
-      await pool.query("INSERT INTO accounts (password_hash ) VALUE ($1)", [
-        newPasswordHash,
-      ]);
-      res.status(200).json({ success: true, message: "password changed" });
-    } else {
-      res.json({ success: false, message: "passwords don't match" });
-    }
-  } catch (error) {
-    console.log(error.message);
-    res.json({ success: false, message: "server error" });
+  if (bcrypt.compareSync(password, findAccount.rows[0].password_hash)) {
+    const newPasswordHash = bcrypt.hashSync(newPassword, 10);
+    await pool.query("INSERT INTO accounts (password_hash ) VALUE ($1)", [newPasswordHash]);
+    res.status(200).json({ success: true, message: "password changed" });
+  } else {
+    res.status(400).json({ success: false, message: "passwords don't match" });
   }
 };
