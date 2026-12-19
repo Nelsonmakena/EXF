@@ -40,9 +40,14 @@ export const addUser = async (req, res) => {
     );
     //create first the account
     const newAccount = await client.query(
-      "INSERT INTO accounts (password_hash , email,account_role_id) VALUES ($1,$2,$3)  RETURNING account_id",
+      "INSERT INTO accounts (password_hash , email,account_role_id) VALUES ($1,$2,$3)  RETURNING *",
       [hashPassword, email, findAccountRole.rows[0].account_role_id],
     );
+    if (newAccount.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success: false, message: " new account cannot be created" });
+    }
+
     const accountId = newAccount.rows[0].account_id;
 
     // now adding the client info
@@ -90,6 +95,12 @@ export const addWorker = async (req, res) => {
       "INSERT INTO accounts (password_hash ,email, account_role_id) VALUES ($1,$2,$3) RETURNING account_id ",
       [password_hash, email, account_role_id],
     );
+
+    if (newAccount.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success: false, message: " new account cannot be created" });
+    }
+
     const accountId = newAccount.rows[0].account_id;
     const newEmployee = await client.query(
       "INSERT INTO employee (account_id , role_id,position ) VALUES ($1,$2,$3)",
@@ -132,6 +143,10 @@ export const newAdmin = async (req, res) => {
       "INSERT INTO accounts (password_hash ,email, account_role_id) VALUES ($1,$2,$3) RETURNING account_id ",
       [password_hash, email, account_role],
     );
+    if (newAccount.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success: false, message: " new account cannot be created" });
+    }
     const accountId = newAccount.rows[0].account_id;
     const newEmployee = await client.query(
       "INSERT INTO employee (account_id , role_id) VALUES ($1,$2)",

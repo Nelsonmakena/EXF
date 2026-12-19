@@ -39,15 +39,17 @@ export const newClientRecord = async (req, res) => {
       "INSERT INTO client (first_name , second_name , last_name , phone_number) VALUES ($1,$2,$3,$4) RETURNING client_id",
       [first_name, second_name, last_name, phone_number],
     );
+    if (newClient.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(400).json({ success: false, message: " new account cannot be created" });
+    }
     const clientId = newClient.rows[0].client_id;
     const newVehicle = await client.query(
       "INSERT INTO vehicle (vehicle_model , vehicle_brand , vehicle_color, license_plate,client_id) VALUES ($1,$2,$3,$4,$5)",
       [vehicle_model, vehicle_brand, vehicle_color, license_plate, clientId],
     );
     await client.query("COMMIT");
-    res
-      .status(200)
-      .json({ success: true, message: "client details added successfully" });
+    res.status(200).json({ success: true, message: "client details added successfully" });
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
@@ -74,9 +76,7 @@ export const Clients = async (req, res) => {
     );
 
     const results = clientList.rows.reduce((acc, item) => {
-      let findClient = acc.find(
-        (client) => client.client_id === item.client_id,
-      );
+      let findClient = acc.find((client) => client.client_id === item.client_id);
 
       if (!findClient) {
         findClient = {
@@ -150,9 +150,7 @@ export const Clients = async (req, res) => {
     res.status(200).json({ success: true, data: results });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "client list cannot be displayed" });
+    res.status(500).json({ success: false, message: "client list cannot be displayed" });
   }
 };
 
@@ -160,9 +158,7 @@ export const Clients = async (req, res) => {
 export const clientInfo = async (req, res) => {
   const { client_id } = req.params;
   if (!client_id) {
-    return res
-      .status(500)
-      .json({ success: false, message: "inavid client id " });
+    return res.status(500).json({ success: false, message: "inavid client id " });
   }
 
   try {
@@ -198,9 +194,7 @@ j.job_id,job_services_id,service_name ,appointment_day,c.created_at,added_at ,ph
       if (!item.vehicle_id) {
         return acc;
       }
-      let findVehicle = acc.info.vehicles.find(
-        (vehicle) => vehicle.vehicle_id === item.vehicle_id,
-      );
+      let findVehicle = acc.info.vehicles.find((vehicle) => vehicle.vehicle_id === item.vehicle_id);
       if (!findVehicle) {
         findVehicle = {
           vehicle_id: item.vehicle_id,
@@ -234,8 +228,6 @@ j.job_id,job_services_id,service_name ,appointment_day,c.created_at,added_at ,ph
     res.status(200).json({ success: true, data: results, raw: client.rows });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "client info cannot be displayed" });
+    res.status(500).json({ success: false, message: "client info cannot be displayed" });
   }
 };

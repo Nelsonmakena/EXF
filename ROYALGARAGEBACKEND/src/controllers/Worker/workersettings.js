@@ -25,14 +25,8 @@ export const profile = async (req, res) => {
 
 export const newEmployeeData = async (req, res) => {
   const { employee_id, account_id } = req.user_info;
-  const {
-    first_name,
-    second_name,
-    last_name,
-    phone_number,
-    medicalCondition,
-    nextOfKeen,
-  } = req.body;
+  const { first_name, second_name, last_name, phone_number, medicalCondition, nextOfKeen } =
+    req.body;
 
   const validation = validateRequest({
     first_name,
@@ -56,10 +50,10 @@ export const newEmployeeData = async (req, res) => {
     await client.query("BEGIN");
     //inserting a medical condtion if there is
     if (medicalCondition) {
-      await client.query(
-        "INSERT INTO  medicalcondition  (condtion , employee_id) VALUES ($1,$2)",
-        [medicalCondition, employee_id],
-      );
+      await client.query("INSERT INTO  medicalcondition  (condtion , employee_id) VALUES ($1,$2)", [
+        medicalCondition,
+        employee_id,
+      ]);
     }
     await client.query(
       `UPDATE employee
@@ -158,9 +152,7 @@ export const updateProfile = async (req, res) => {
       "INSERT INTO employee (first_name,second_name,last_name, phone_number,address ) values($1,$2,$3,$4,$5) WHERE employee_id = $4 RETURNING *",
       [first_name, second_name, last_name, phoneNumber, address, employee_id],
     );
-    res
-      .status(200)
-      .json({ success: true, message: "profile updated successfully" });
+    res.status(200).json({ success: true, message: "profile updated successfully" });
   } catch (error) {
     console.log(error.message);
     res.status(500).json({
@@ -196,19 +188,13 @@ export const updatePassword = async (req, res) => {
 
     if (bcrypt.compareSync(password, findAccount.rows[0].password_hash)) {
       const newPasswordHash = bcrypt.hashSync(newPassword, 10);
-      await pool.query("INSERT INTO accounts (password_hash ) VALUE ($1)", [
-        newPasswordHash,
-      ]);
+      await pool.query("INSERT INTO accounts (password_hash ) VALUE ($1)", [newPasswordHash]);
       res.status(200).json({ success: true, message: "password changed" });
     } else {
-      res
-        .status(400)
-        .json({ success: false, message: "passwords don't match" });
+      res.status(400).json({ success: false, message: "passwords don't match" });
     }
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "pasword cannot be changed" });
+    res.status(500).json({ success: false, message: "pasword cannot be changed" });
   }
 };

@@ -41,6 +41,7 @@ export const job = async (req, res) => {
       [job_id, service_id],
     );
     if (checkServiceStatus.rows.length !== 0) {
+      await client.query("ROLLBACK");
       return res.status(400).json({
         success: false,
         message: "service already in progress",
@@ -50,27 +51,19 @@ export const job = async (req, res) => {
       "INSERT INTO job_services ( service_id ,job_id ) VALUES ($1,$2)",
       [service_id, job_id],
     );
-    const garageSlot = await client.query(
-      "SELECT * FROM vehicle_in_garage WHERE job_id = $1",
-      [job_id],
-    );
+    const garageSlot = await client.query("SELECT * FROM vehicle_in_garage WHERE job_id = $1", [
+      job_id,
+    ]);
     if (garageSlot.rows.length == 0) {
-      await client.query(
-        "INSERT INTO vehicle_in_garage (job_id ) VALUES ($1) ",
-        [job_id],
-      );
+      await client.query("INSERT INTO vehicle_in_garage (job_id ) VALUES ($1) ", [job_id]);
     }
 
     await client.query("COMMIT");
-    res
-      .status(200)
-      .json({ success: true, message: "job created successfully" });
+    res.status(200).json({ success: true, message: "job created successfully" });
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "service cannot be created" });
+    res.status(500).json({ success: false, message: "service cannot be created" });
   } finally {
     client.release();
   }
@@ -89,9 +82,7 @@ export const getAllJobs = async (req, res) => {
     res.status(200).json({ success: true, data: job.rows });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "job list cannot be displayed" });
+    res.status(500).json({ success: false, message: "job list cannot be displayed" });
   }
 };
 
@@ -100,9 +91,7 @@ export const getAllJobs = async (req, res) => {
 export const jobInfo = async (req, res) => {
   const { job_id } = req.params;
   if (!job_id) {
-    return res
-      .status(400)
-      .json({ success: false, message: "job id misssing " });
+    return res.status(400).json({ success: false, message: "job id misssing " });
   }
 
   try {
@@ -184,9 +173,7 @@ export const billing = async (req, res) => {
     for (const item in billingItems.rows) {
       totalprice += Number(billingItems.rows[item].service_price);
       services +=
-        billingItems.rows[item].license_plate +
-        " " +
-        billingItems.rows[item].service_name;
+        billingItems.rows[item].license_plate + " " + billingItems.rows[item].service_name;
     }
 
     const addBillingItems = await pool.query(
@@ -200,10 +187,9 @@ export const billing = async (req, res) => {
 
     is_it_billed = true;
     for (const item in billingItems.rows) {
-      const updateBillingStatus = await pool.query(
-        "UPDATE jobs SET is_it_billed =$1 ",
-        [is_it_billed],
-      );
+      const updateBillingStatus = await pool.query("UPDATE jobs SET is_it_billed =$1 ", [
+        is_it_billed,
+      ]);
     }
 
     res.status(200).json({
@@ -235,9 +221,7 @@ export const employeeJobList = async (req, res) => {
       [employee_id],
     );
     const results = response.rows.reduce((acc, item) => {
-      let findService = acc.find(
-        (service) => service.assignmentId === item.assignment_id,
-      );
+      let findService = acc.find((service) => service.assignmentId === item.assignment_id);
 
       if (!findService) {
         findService = {
@@ -258,9 +242,7 @@ export const employeeJobList = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: " job list cannot be diplayed " });
+    res.status(500).json({ success: false, message: " job list cannot be diplayed " });
   }
 };
 
@@ -285,9 +267,7 @@ export const InProgressEmployee = async (req, res) => {
     console.log(response);
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "list cannnot be displayed" });
+    res.status(500).json({ success: false, message: "list cannnot be displayed" });
   }
 };
 
@@ -315,9 +295,7 @@ export const acceptJob = async (req, res) => {
     );
 
     if (checkId.rows.length == 0) {
-      return res
-        .status(400)
-        .json({ success: false, message: "service cant be accepted" });
+      return res.status(400).json({ success: false, message: "service cant be accepted" });
     }
     const updateJobService = await pool.query(
       `UPDATE service_assignment
@@ -428,9 +406,7 @@ export const AllJobs = async (req, res) => {
     res.status(200).json({ success: true, data: result });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "jobs list cannot be diplayed" });
+    res.status(500).json({ success: false, message: "jobs list cannot be diplayed" });
   }
 };
 
@@ -513,9 +489,7 @@ WHERE service_assignment.employee_id IS NOT NULL;`,
     res.status(200).json({ success: true, data: result, raw: response.rows });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "list cannot be displayed" });
+    res.status(500).json({ success: false, message: "list cannot be displayed" });
   }
 };
 
@@ -542,9 +516,7 @@ export const assignJob = async (req, res) => {
     );
 
     if (checkAssigned.rows.length > 0) {
-      return res
-        .status(400)
-        .json({ success: false, message: "service already assigned" });
+      return res.status(400).json({ success: false, message: "service already assigned" });
     }
 
     const assignJob = await pool.query(
@@ -562,9 +534,7 @@ export const assignJob = async (req, res) => {
     });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "servicec cannot be assigned " });
+    res.status(500).json({ success: false, message: "servicec cannot be assigned " });
   }
 };
 
@@ -635,8 +605,6 @@ export const jobDetails = async (req, res) => {
     res.status(200).json({ success: true, data: result, raw: response.rows });
   } catch (error) {
     console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "job info  not available" });
+    res.status(500).json({ success: false, message: "job info  not available" });
   }
 };
