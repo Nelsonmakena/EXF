@@ -24,4 +24,4 @@ const DbConnection = async () => {
   }
 };
 
-export { pool, DbConnection };
+export { pool };
