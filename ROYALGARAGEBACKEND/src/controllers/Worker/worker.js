@@ -16,28 +16,17 @@ export const newPosition = async (req, res) => {
       message: `Please provide all required fields  ${validation.missingFields}`,
     });
   }
-  try {
-    const response = await pool.query(
-      "INSERT INTO positions (position_name,position_description) VALUES ($1,$2) ",
-      [position_name, position_description],
-    );
-    res.status(200).json({ success: true, message: "position created " });
-  } catch (error) {
-    console.error(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "position cant be created" });
-  }
+
+  const response = await pool.query(
+    "INSERT INTO positions (position_name,position_description) VALUES ($1,$2) ",
+    [position_name, position_description],
+  );
+  res.status(200).json({ success: true, message: "position created " });
 };
 
 // list of positions
 
 export const positionList = async (req, res) => {
-  try {
-    const response = await pool.query("SELECT * FROM positions");
-    res.status(200).json({ success: true, data: response.rows });
-  } catch (error) {
-    console.error("error.message");
-    res.status(500).json({ success: false, message: "list cant be displayed" });
-  }
+  const response = await pool.query("SELECT * FROM positions");
+  res.status(200).json({ success: true, data: response.rows });
 };

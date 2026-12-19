@@ -3,9 +3,7 @@ import { pool } from "../../Db.js";
 
 const initializeSystem = async () => {
   try {
-    const existingAdmin = await pool.query(
-      "SELECT admin_id FROM admin LIMIT 1",
-    );
+    const existingAdmin = await pool.query("SELECT admin_id FROM admin LIMIT 1");
 
     if (existingAdmin.rows.length > 0) {
       return;

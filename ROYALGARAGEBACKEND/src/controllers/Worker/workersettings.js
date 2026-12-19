@@ -9,16 +9,11 @@ import { validateRequest } from "../../utilsjs";
 export const profile = async (req, res) => {
   const { employee_id } = req.userinfo;
 
-  try {
-    const employee = await pool.query(
-      "SELECT first_name,second_name,last_name,phone_number,address,email FROM employee WHERE employee_id = $1",
-      [employee_id],
-    );
-    res.status(200).json({ success: true, data: employee.rows });
-  } catch (error) {
-    console.log(error.message);
-    res.status(500).json({ success: false, message: "server error" });
-  }
+  const employee = await pool.query(
+    "SELECT first_name,second_name,last_name,phone_number,address,email FROM employee WHERE employee_id = $1",
+    [employee_id],
+  );
+  res.status(200).json({ success: true, data: employee.rows });
 };
 
 //adding the complete employe data perdonal route fro employye to update their data
@@ -117,10 +112,7 @@ export const newEmployeeData = async (req, res) => {
   } catch (error) {
     await client.query("ROLLBACK");
     console.log(error.message);
-    res.status(500).json({
-      success: false,
-      message: "personal information cannot be added try again ",
-    });
+    return next(error);
   } finally {
     client.release();
   }
@@ -147,19 +139,12 @@ export const updateProfile = async (req, res) => {
       message: `Please provide all required fields  ${validation.missingFields}`,
     });
   }
-  try {
-    const updatedProfile = await pool.query(
-      "INSERT INTO employee (first_name,second_name,last_name, phone_number,address ) values($1,$2,$3,$4,$5) WHERE employee_id = $4 RETURNING *",
-      [first_name, second_name, last_name, phoneNumber, address, employee_id],
-    );
-    res.status(200).json({ success: true, message: "profile updated successfully" });
-  } catch (error) {
-    console.log(error.message);
-    res.status(500).json({
-      success: false,
-      message: "profile info cannot be updated now ",
-    });
-  }
+
+  const updatedProfile = await pool.query(
+    "INSERT INTO employee (first_name,second_name,last_name, phone_number,address ) values($1,$2,$3,$4,$5) WHERE employee_id = $4 RETURNING *",
+    [first_name, second_name, last_name, phoneNumber, address, employee_id],
+  );
+  res.status(200).json({ success: true, message: "profile updated successfully" });
 };
 
 //update password
@@ -180,21 +165,15 @@ export const updatePassword = async (req, res) => {
     });
   }
 
-  try {
-    const findAccount = await pool.query(
-      "SELECT password_hash FROM accounts WHERE account_id = $1",
-      [account_id],
-    );
+  const findAccount = await pool.query("SELECT password_hash FROM accounts WHERE account_id = $1", [
+    account_id,
+  ]);
 
-    if (bcrypt.compareSync(password, findAccount.rows[0].password_hash)) {
-      const newPasswordHash = bcrypt.hashSync(newPassword, 10);
-      await pool.query("INSERT INTO accounts (password_hash ) VALUE ($1)", [newPasswordHash]);
-      res.status(200).json({ success: true, message: "password changed" });
-    } else {
-      res.status(400).json({ success: false, message: "passwords don't match" });
-    }
-  } catch (error) {
-    console.log(error.message);
-    res.status(500).json({ success: false, message: "pasword cannot be changed" });
+  if (bcrypt.compareSync(password, findAccount.rows[0].password_hash)) {
+    const newPasswordHash = bcrypt.hashSync(newPassword, 10);
+    await pool.query("INSERT INTO accounts (password_hash ) VALUE ($1)", [newPasswordHash]);
+    res.status(200).json({ success: true, message: "password changed" });
+  } else {
+    res.status(400).json({ success: false, message: "passwords don't match" });
   }
 };

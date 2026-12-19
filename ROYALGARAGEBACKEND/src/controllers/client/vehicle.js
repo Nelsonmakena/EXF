@@ -6,8 +6,7 @@ import { validateRequest } from "../../utilsjs";
 
 export const addVehicle = async (req, res) => {
   const { client_id } = req.userinfo;
-  const { vehicle_model, vehicle_brand, vehicle_color, license_plate } =
-    req.body;
+  const { vehicle_model, vehicle_brand, vehicle_color, license_plate } = req.body;
 
   const validation = validateRequest({
     vehicle_model,
@@ -23,33 +22,26 @@ export const addVehicle = async (req, res) => {
     });
   }
 
-  try {
-    const newVehicle = await pool.query(
-      "INSERT INTO vehicle (vehicle_model, vehicle_brand, vehicle_color, license_plate,client_id ) VALUES($1,$2,$3,$4,$5) RETURNING * ",
-      [vehicle_model, vehicle_brand, vehicle_color, license_plate, client_id],
-    );
-    const vehicle = newVehicle.rows[0];
-    res.status(200).json({
-      success: true,
-      message: "vehicle added successfully",
-      data: {
-        vehicle_id: vehicle.vehicle_id,
-        appointment_day: null,
-        details: {
-          model: vehicle.vehicle_model,
-          color: vehicle.vehicle_color,
-          brand: vehicle.vehicle_brand,
-          plate: vehicle.license_plate,
-        },
-        services: [],
+  const newVehicle = await pool.query(
+    "INSERT INTO vehicle (vehicle_model, vehicle_brand, vehicle_color, license_plate,client_id ) VALUES($1,$2,$3,$4,$5) RETURNING * ",
+    [vehicle_model, vehicle_brand, vehicle_color, license_plate, client_id],
+  );
+  const vehicle = newVehicle.rows[0];
+  res.status(200).json({
+    success: true,
+    message: "vehicle added successfully",
+    data: {
+      vehicle_id: vehicle.vehicle_id,
+      appointment_day: null,
+      details: {
+        model: vehicle.vehicle_model,
+        color: vehicle.vehicle_color,
+        brand: vehicle.vehicle_brand,
+        plate: vehicle.license_plate,
       },
-    });
-  } catch (error) {
-    console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "new vehicle cannot be added" });
-  }
+      services: [],
+    },
+  });
 };
 
 // view all client registered vehicles
@@ -57,51 +49,42 @@ export const addVehicle = async (req, res) => {
 export const getVehicles = async (req, res) => {
   const { client_id } = req.userinfo;
 
-  try {
-    const vehicle = await pool.query(
-      "SELECT license_plate,vehicle_brand,vehicle_color,vehicle_model,appointment_day,vehicle.vehicle_id,service_id  FROM vehicle LEFT JOIN jobs ON jobs.vehicle_id=vehicle.vehicle_id LEFT JOIN job_services ON jobs.job_id=job_services.job_id WHERE client_id = $1",
-      [client_id],
-    );
-    const results = vehicle.rows.reduce((acc, item) => {
-      let findVehicle = acc.find(
-        (vehicle) => vehicle.vehicle_id === item.vehicle_id,
-      );
+  const vehicle = await pool.query(
+    "SELECT license_plate,vehicle_brand,vehicle_color,vehicle_model,appointment_day,vehicle.vehicle_id,service_id  FROM vehicle LEFT JOIN jobs ON jobs.vehicle_id=vehicle.vehicle_id LEFT JOIN job_services ON jobs.job_id=job_services.job_id WHERE client_id = $1",
+    [client_id],
+  );
+  const results = vehicle.rows.reduce((acc, item) => {
+    let findVehicle = acc.find((vehicle) => vehicle.vehicle_id === item.vehicle_id);
 
-      if (!findVehicle) {
-        findVehicle = {
-          vehicle_id: item.vehicle_id,
-          appointment_day: item.appointment_day,
-          details: {
-            model: item.vehicle_model,
-            color: item.vehicle_color,
-            brand: item.vehicle_brand,
-            plate: item.license_plate,
-          },
-          services: [],
-        };
+    if (!findVehicle) {
+      findVehicle = {
+        vehicle_id: item.vehicle_id,
+        appointment_day: item.appointment_day,
+        details: {
+          model: item.vehicle_model,
+          color: item.vehicle_color,
+          brand: item.vehicle_brand,
+          plate: item.license_plate,
+        },
+        services: [],
+      };
 
-        acc.push(findVehicle);
-      }
+      acc.push(findVehicle);
+    }
 
-      if (item.service_id) {
-        findVehicle.services.push({
-          service_id: item.service_id,
-        });
-      }
+    if (item.service_id) {
+      findVehicle.services.push({
+        service_id: item.service_id,
+      });
+    }
 
-      return acc;
-    }, []);
-    res.status(200).json({
-      success: true,
-      message: "vehicle list ",
-      data: results,
-    });
-  } catch (error) {
-    console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "vehicle list cannot be dispalyed" });
-  }
+    return acc;
+  }, []);
+  res.status(200).json({
+    success: true,
+    message: "vehicle list ",
+    data: results,
+  });
 };
 
 ///client removing a vehicle
@@ -110,42 +93,31 @@ export const deleteVehicle = async (req, res) => {
   const { client_id } = req.userinfo;
   const { vehicle_id } = req.body;
   if (!vehicle_id) {
-    return res
-      .status(400)
-      .json({ success: false, message: "inavid vehicle id " });
+    return res.status(400).json({ success: false, message: "inavid vehicle id " });
   }
 
-  try {
-    const checkVehicle = await pool.query(
-      "SELECT * FROM  vehicle WHERE vehicle_id=$1 AND client_id = $2",
-      [vehicle_id, client_id],
-    );
-    if (checkVehicle.rows.length == 0) {
-      return res
-        .status(400)
-        .json({ success: false, message: "vehicle not found" });
-    }
-    //first check you cannot remove a vehicle with active job from the system
+  const checkVehicle = await pool.query(
+    "SELECT * FROM  vehicle WHERE vehicle_id=$1 AND client_id = $2",
+    [vehicle_id, client_id],
+  );
+  if (checkVehicle.rows.length == 0) {
+    return res.status(400).json({ success: false, message: "vehicle not found" });
+  }
+  //first check you cannot remove a vehicle with active job from the system
 
-    const delet = await pool.query(
-      "DELETE FROM vehicle WHERE vehicle_id = $1 AND client_id = $2 AND NOT EXISTS (SELECT 1 FROM jobs WHERE  jobs.vehicle_id = vehicle.vehicle_id AND jobs.job_current_status <> 'completed' )  RETURNING * ",
-      [vehicle_id, client_id],
-    );
-    if (delet.rows.length == 0) {
-      return res.status(400).json({
-        success: false,
-        message: "vehicle cannot be removed",
-      });
-    }
-    res.status(200).json({
-      success: true,
-      message: "vehicle removed successfully",
-      data: delet.rows[0].vehicle_id,
+  const delet = await pool.query(
+    "DELETE FROM vehicle WHERE vehicle_id = $1 AND client_id = $2 AND NOT EXISTS (SELECT 1 FROM jobs WHERE  jobs.vehicle_id = vehicle.vehicle_id AND jobs.job_current_status <> 'completed' )  RETURNING * ",
+    [vehicle_id, client_id],
+  );
+  if (delet.rows.length == 0) {
+    return res.status(409).json({
+      success: false,
+      message: "vehicle cannot be removed",
     });
-  } catch (error) {
-    console.log(error.message);
-    res
-      .status(500)
-      .json({ success: false, message: "vehicle cannot be removed" });
   }
+  res.status(200).json({
+    success: true,
+    message: "vehicle removed successfully",
+    data: delet.rows[0].vehicle_id,
+  });
 };
