@@ -1,22 +1,15 @@
 import express from "express";
-import {
-  authenticateMiddleware,
-  adminChecker,
-} from "../middlewares/authenicationmidleware.js";
+import { authenticateMiddleware, adminChecker } from "../middlewares/authenicationmidleware.js";
 import { workers } from "../controllers/admin/Management/Wokermamagment.js";
 
 import { totalNumbers } from "../controllers/dashboarb.js";
 
-import {
-  AllJobs,
-  assignJob,
-  inProgress,
-  jobDetails,
-} from "../controllers/jobs.js";
+import { AllJobs, assignJob, inProgress, jobDetails } from "../controllers/jobs.js";
 
 import { Clients, clientInfo } from "./../controllers/client/clientinfo.js";
 
 import { addWorker } from "../controllers/auth.js";
+import { validateUUID } from "./../middlewares/uuidValidation.js";
 
 const Router = express.Router();
 
@@ -45,11 +38,11 @@ Router.get("/in-progress", inProgress);
 Router.put("/assign", assignJob);
 
 //job details
-Router.get("/job-details/:job_id", jobDetails);
+Router.get("/job-details/:job_id", validateUUID("job_id"), jobDetails);
 
 //client list
 Router.get("/clients", Clients);
 
 //single client info
-Router.get("/client/:client_id", clientInfo);
+Router.get("/client/:client_id", validateUUID("client_id"), clientInfo);
 export default Router;
