@@ -9,7 +9,7 @@ const salt = bcrypt.genSaltSync(10);
 
 // adding a new user client
 
-export const addUser = async (req, res) => {
+export const addUser = async (req, res, next) => {
   const { first_name, second_name, last_name, email, phone_number, password } = req.body;
 
   const validation = validateRequest({
@@ -34,10 +34,9 @@ export const addUser = async (req, res) => {
   /// adding the user to the db
   try {
     await client.query("BEGIN");
-    const findAccountRole = await client.query(
-      "SELECT account_role_id FROM account_roles WHERE role_name = $1",
-      ["client"],
-    );
+    const findAccountRole = await client.query("SELECT account_role_id FROM account_roles WHERE role_name = $1", [
+      "client",
+    ]);
     //create first the account
     const newAccount = await client.query(
       "INSERT INTO accounts (password_hash , email,account_role_id) VALUES ($1,$2,$3)  RETURNING *",
@@ -70,7 +69,7 @@ export const addUser = async (req, res) => {
 
 ///new worker
 
-export const addWorker = async (req, res) => {
+export const addWorker = async (req, res, next) => {
   const { email, role_id, account_role_id, position } = req.body;
   const validation = validateRequest({
     email,
@@ -102,10 +101,11 @@ export const addWorker = async (req, res) => {
     }
 
     const accountId = newAccount.rows[0].account_id;
-    const newEmployee = await client.query(
-      "INSERT INTO employee (account_id , role_id,position ) VALUES ($1,$2,$3)",
-      [accountId, role_id, position],
-    );
+    const newEmployee = await client.query("INSERT INTO employee (account_id , role_id,position ) VALUES ($1,$2,$3)", [
+      accountId,
+      role_id,
+      position,
+    ]);
     await client.query("COMMIT");
     res.status(200).json({ success: true, message: " account created " });
   } catch (error) {
@@ -119,7 +119,7 @@ export const addWorker = async (req, res) => {
 
 // new admin
 
-export const newAdmin = async (req, res) => {
+export const newAdmin = async (req, res, next) => {
   const { email, role_id, account_role } = req.body;
   const validation = validateRequest({
     email,
@@ -148,10 +148,10 @@ export const newAdmin = async (req, res) => {
       return res.status(400).json({ success: false, message: " new account cannot be created" });
     }
     const accountId = newAccount.rows[0].account_id;
-    const newEmployee = await client.query(
-      "INSERT INTO employee (account_id , role_id) VALUES ($1,$2)",
-      [accountId, role_id],
-    );
+    const newEmployee = await client.query("INSERT INTO employee (account_id , role_id) VALUES ($1,$2)", [
+      accountId,
+      role_id,
+    ]);
     await client.query("COMMIT");
     res.status(200).json({ success: true, message: " account created " });
   } catch (error) {
@@ -189,11 +189,7 @@ export const login = async (req, res) => {
 
   const user = response.rows[0];
 
-  if (
-    !response.rows.length === 0 ||
-    !user.is_active ||
-    !bcrypt.compareSync(password, user.password_hash)
-  ) {
+  if (!response.rows.length === 0 || !user.is_active || !bcrypt.compareSync(password, user.password_hash)) {
     return res.status(400).json({
       success: false,
       message: "wrong info try again ",
@@ -221,6 +217,7 @@ export const login = async (req, res) => {
   });
 };
 
+//employee login
 export const workerLogin = async (req, res) => {
   const { email, password } = req.body;
   const validation = validateRequest({
@@ -247,11 +244,7 @@ export const workerLogin = async (req, res) => {
 
   const user = response.rows[0];
 
-  if (
-    !bcrypt.compareSync(password, user.password_hash) ||
-    !user.is_active ||
-    !response.rows.length == 0
-  ) {
+  if (!bcrypt.compareSync(password, user.password_hash) || !user.is_active || !response.rows.length === 0) {
     return res.status(400).json({
       success: false,
       message: "wrong info try again ",
@@ -299,10 +292,7 @@ export const admin = async (req, res) => {
 
   const existingAdmin = await pool.query("SELECT * FROM admin WHERE username= $1 ", [username]);
 
-  if (
-    existingAdmin.rows.length == 0 ||
-    !bcrypt.compareSync(password, existingAdmin.rows[0].password_hash)
-  ) {
+  if (existingAdmin.rows.length == 0 || !bcrypt.compareSync(password, existingAdmin.rows[0].password_hash)) {
     return res.status(400).json({
       success: false,
       message: "username or password is incorrect",

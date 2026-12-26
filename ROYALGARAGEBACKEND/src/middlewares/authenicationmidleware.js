@@ -18,11 +18,7 @@ export const authenticateMiddleware = (req, res, next) => {
 
     return next();
   } catch (error) {
-    if (
-      error.name === "TokenExpiredError" ||
-      error.name === "JsonWebTokenError" ||
-      error.name === "NotBeforeError"
-    ) {
+    if (error.name === "TokenExpiredError" || error.name === "JsonWebTokenError" || error.name === "NotBeforeError") {
       return res.status(401).json({
         success: false,
         message: "Invalid or expired token",
@@ -31,6 +27,19 @@ export const authenticateMiddleware = (req, res, next) => {
 
     return next(error);
   }
+};
+
+//client checker
+export const clientChecker = (req, res, next) => {
+  const { role } = req.userinfo;
+
+  if (role === "client") {
+    return next();
+  }
+  return res.status(403).json({
+    success: false,
+    message: "access denied you don't have the privileges",
+  });
 };
 
 //normal admin
