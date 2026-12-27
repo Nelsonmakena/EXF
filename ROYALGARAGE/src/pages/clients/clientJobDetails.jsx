@@ -10,6 +10,7 @@ import {
   UserRound,
   Wrench,
   Image as ImageIcon,
+  TriangleAlert,
 } from "lucide-react";
 import { useEffect } from "react";
 import { useParams } from "react-router";
@@ -54,8 +55,7 @@ const job = {
     {
       type: "update",
       title: "Repair started",
-      description:
-        "Front brake pad replacement has started. The old pads were heavily worn.",
+      description: "Front brake pad replacement has started. The old pads were heavily worn.",
       worker: "John Kamau",
       time: "12:14 PM",
       photos: 2,
@@ -64,8 +64,7 @@ const job = {
     {
       type: "update",
       title: "Diagnosis completed",
-      description:
-        "Inspection completed. Found excessive wear on the front brake pads.",
+      description: "Inspection completed. Found excessive wear on the front brake pads.",
       worker: "John Kamau",
       time: "10:45 AM",
       status: "completed",
@@ -100,23 +99,15 @@ function ActivityItem({ item, isLast }) {
   return (
     <div className="relative flex gap-4">
       {/* Timeline line */}
-      {!isLast && (
-        <div className="absolute left-[15px] top-8 h-[calc(100%+16px)] w-px bg-gray-200" />
-      )}
+      {!isLast && <div className="absolute left-[15px] top-8 h-[calc(100%+16px)] w-px bg-gray-200" />}
 
       {/* Timeline dot */}
       <div
         className={`relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-          item.status === "current"
-            ? "bg-blue-100 text-blue-600"
-            : "bg-green-100 text-green-600"
+          item.status === "current" ? "bg-blue-100 text-blue-600" : "bg-green-100 text-green-600"
         }`}
       >
-        {item.status === "current" ? (
-          <Wrench size={15} />
-        ) : (
-          <CheckCircle2 size={16} />
-        )}
+        {item.status === "current" ? <Wrench size={15} /> : <CheckCircle2 size={16} />}
       </div>
 
       {/* Content */}
@@ -134,9 +125,7 @@ function ActivityItem({ item, isLast }) {
           </div>
         )}
 
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600">
-          {item.description}
-        </p>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600">{item.description}</p>
 
         {item.photos && (
           <button className="mt-3 inline-flex items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50">
@@ -153,7 +142,6 @@ export default function ClientJobDetails() {
   const { job_id } = useParams();
   const dispatch = useDispatch();
   const { jobInformation } = useSelector((state) => state.jobs);
-  console.log(jobInformation);
 
   const ProgressStep = ({ title, active, completed, last }) => {
     return (
@@ -177,22 +165,12 @@ export default function ClientJobDetails() {
             )}
           </div>
 
-          <p
-            className={`mt-2 text-center text-xs font-medium ${
-              active || completed ? " " : "text-gray-400"
-            }`}
-          >
+          <p className={`mt-2 text-center text-xs font-medium ${active || completed ? " " : "text-gray-400"}`}>
             {title}
           </p>
         </div>
 
-        {!last && (
-          <div
-            className={`mt-4 h-0.5 flex-1 ${
-              completed ? "bg-green-500" : "bg-gray-200"
-            }`}
-          />
-        )}
+        {!last && <div className={`mt-4 h-0.5 flex-1 ${completed ? "bg-green-500" : "bg-gray-200"}`} />}
       </div>
     );
   };
@@ -200,10 +178,14 @@ export default function ClientJobDetails() {
   useEffect(() => {
     dispatch(clientJobInfo(job_id));
   }, []);
-  console.log(jobInformation);
 
   if (!jobInformation) {
-    return <h1>loading </h1>;
+    return (
+      <div className="w-full section h-screen flex justify-center items-center gap-2.5">
+        <TriangleAlert className="text-destructive" />
+        <h1 className="text-2xl font-bold tracking-widest capitalize "> job info not found </h1>
+      </div>
+    );
   }
   return (
     <div className="min-h-screen">
@@ -211,17 +193,13 @@ export default function ClientJobDetails() {
         {/* Header */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm text-gray-500">
-              Job #{jobInformation?.job_id}
-            </p>
+            <p className="text-sm text-gray-500">Job #{jobInformation?.job_id}</p>
 
             <h1 className="mt-1 text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl">
               {jobInformation?.vehicle.brand} {jobInformation.vehicle.model}
             </h1>
 
-            <p className="mt-1 text-sm text-gray-500">
-              {jobInformation?.vehicle.license_plate}
-            </p>
+            <p className="mt-1 text-sm text-gray-500">{jobInformation?.vehicle.license_plate}</p>
           </div>
 
           <StatusBadge status={job.status} />
@@ -232,9 +210,7 @@ export default function ClientJobDetails() {
           <div className="mb-6 flex items-center justify-between">
             <div>
               <h2 className="font-semibold  ">Job Progress</h2>
-              <p className="mt-1 text-xs text-gray-500">
-                Current repair status
-              </p>
+              <p className="mt-1 text-xs text-gray-500">Current repair status</p>
             </div>
 
             <Clock3 size={19} className="text-gray-400" />
@@ -261,9 +237,7 @@ export default function ClientJobDetails() {
             </div>
 
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
-                Latest Update
-              </p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">Latest Update</p>
 
               <p className="mt-1 font-medium ">{job.latestUpdate.message}</p>
 
@@ -299,9 +273,7 @@ export default function ClientJobDetails() {
 
                   <div>
                     <p className="text-xs text-gray-500">Vehicle</p>
-                    <p className="mt-0.5 text-sm font-medium ">
-                      {jobInformation.vehicle.model}
-                    </p>
+                    <p className="mt-0.5 text-sm font-medium ">{jobInformation.vehicle.model}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -311,9 +283,7 @@ export default function ClientJobDetails() {
 
                   <div>
                     <p className="text-xs text-gray-500">Registration</p>
-                    <p className="mt-0.5 text-sm font-medium">
-                      {jobInformation.vehicle.license_plate}
-                    </p>
+                    <p className="mt-0.5 text-sm font-medium">{jobInformation.vehicle.license_plate}</p>
                   </div>
                 </div>
               </div>
@@ -328,9 +298,7 @@ export default function ClientJobDetails() {
 
                 <div>
                   <h2 className="font-semibold ">Job Details</h2>
-                  <p className="text-xs text-gray-500">
-                    Appointment information
-                  </p>
+                  <p className="text-xs text-gray-500">Appointment information</p>
                 </div>
               </div>
 
@@ -342,9 +310,7 @@ export default function ClientJobDetails() {
 
                   <div>
                     <p className="text-xs text-gray-500">Appointment</p>
-                    <p className="mt-0.5 text-sm font-medium ">
-                      {jobInformation.appointment_day}
-                    </p>
+                    <p className="mt-0.5 text-sm font-medium ">{jobInformation.appointment_day}</p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -354,9 +320,7 @@ export default function ClientJobDetails() {
 
                   <div>
                     <p className="text-xs text-gray-500">Location</p>
-                    <p className="mt-0.5 text-sm font-medium  ">
-                      Royal Auto Garage
-                    </p>
+                    <p className="mt-0.5 text-sm font-medium  ">Royal Auto Garage</p>
                   </div>
                 </div>
               </div>
@@ -366,17 +330,12 @@ export default function ClientJobDetails() {
             <section className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6">
               <div className="mb-5">
                 <h2 className="font-semibold  ">Services</h2>
-                <p className="mt-1 text-xs text-gray-500">
-                  Services included in this job
-                </p>
+                <p className="mt-1 text-xs text-gray-500">Services included in this job</p>
               </div>
 
               <div className="divide-y divide-gray-100">
                 {jobInformation.services.map((service) => (
-                  <div
-                    key={service.name}
-                    className="flex items-center justify-between gap-3 py-3  cursor-pointer"
-                  >
+                  <div key={service.name} className="flex items-center justify-between gap-3 py-3  cursor-pointer">
                     <div className="flex flex-col  gap-1 text-sm">
                       <div className="flex items-center  gap-3">
                         <span className="">{service.service_name}</span>
@@ -384,16 +343,12 @@ export default function ClientJobDetails() {
                       <div className="flex gap-3">
                         <CheckCircle2 size={17} className="text-accent" />
                         <h1 className=" text-gray-500">assigned to </h1>
-                        <span className="text-sm tracking-widest font-bold text-accent">
-                          {service.employee_name}
-                        </span>
+                        <span className="text-sm tracking-widest font-bold text-accent">{service.employee_name}</span>
                       </div>
                     </div>
 
                     {service.status === "in-progress" && (
-                      <span className="text-xs font-medium text-blue-600">
-                        In progress
-                      </span>
+                      <span className="text-xs font-medium text-blue-600">In progress</span>
                     )}
                   </div>
                 ))}
@@ -406,9 +361,7 @@ export default function ClientJobDetails() {
             <div className="mb-7">
               <h2 className="text-lg font-semibold  ">Job Activity</h2>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Updates from the garage team
-              </p>
+              <p className="mt-1 text-sm text-gray-500">Updates from the garage team</p>
             </div>
 
             <div>

@@ -70,11 +70,10 @@ export const addUser = async (req, res, next) => {
 ///new worker
 
 export const addWorker = async (req, res, next) => {
-  const { email, role_id, account_role_id, position } = req.body;
+  const { email, role_id, position } = req.body;
   const validation = validateRequest({
     email,
     role_id,
-    account_role_id,
     position,
   });
 
@@ -89,10 +88,15 @@ export const addWorker = async (req, res, next) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    const findAccountRoleId = await client.query("SELECT * FROM account_roles a WHERE a.role_name=$1 ", ["employee"]);
+    if (findAccountRoleId.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(500).json({ success: false, message: "account role not found" });
+    }
 
     const newAccount = await client.query(
       "INSERT INTO accounts (password_hash ,email, account_role_id) VALUES ($1,$2,$3) RETURNING account_id ",
-      [password_hash, email, account_role_id],
+      [password_hash, email, findAccountRoleId.rows[0].account_role_id],
     );
 
     if (newAccount.rows.length === 0) {
@@ -120,11 +124,10 @@ export const addWorker = async (req, res, next) => {
 // new admin
 
 export const newAdmin = async (req, res, next) => {
-  const { email, role_id, account_role } = req.body;
+  const { email, role_id } = req.body;
   const validation = validateRequest({
     email,
     role_id,
-    account_role,
   });
 
   if (!validation.isValid) {
@@ -138,14 +141,19 @@ export const newAdmin = async (req, res, next) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    const findAccountRoleId = await client.query("SELECT * FROM account_roles a WHERE a.role_name=$1 ", ["employee"]);
+    if (findAccountRoleId.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return res.status(500).json({ success: false, message: "account role not found" });
+    }
 
     const newAccount = await client.query(
       "INSERT INTO accounts (password_hash ,email, account_role_id) VALUES ($1,$2,$3) RETURNING account_id ",
-      [password_hash, email, account_role],
+      [password_hash, email, findAccountRoleId.rows[0].account_role_id],
     );
     if (newAccount.rows.length === 0) {
       await client.query("ROLLBACK");
-      return res.status(400).json({ success: false, message: " new account cannot be created" });
+      return res.status(500).json({ success: false, message: " new account cannot be created" });
     }
     const accountId = newAccount.rows[0].account_id;
     const newEmployee = await client.query("INSERT INTO employee (account_id , role_id) VALUES ($1,$2)", [
@@ -244,7 +252,7 @@ export const workerLogin = async (req, res) => {
 
   const user = response.rows[0];
 
-  if (!bcrypt.compareSync(password, user.password_hash) || !user.is_active || !response.rows.length === 0) {
+  if (response.rows.length === 0 || !user.is_active || !bcrypt.compareSync(password, user.password_hash)) {
     return res.status(400).json({
       success: false,
       message: "wrong info try again ",
