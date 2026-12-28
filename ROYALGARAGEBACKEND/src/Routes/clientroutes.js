@@ -1,13 +1,13 @@
 import express from "express";
 import { profileData, updateProfile, newAddress } from "../controllers/client/profile.js";
-import { authenticateMiddleware } from "../middlewares/authenicationmidleware.js";
+import { authenticateMiddleware, clientChecker } from "../middlewares/authenicationmidleware.js";
 import { addVehicle, getVehicles, deleteVehicle } from "../controllers/client/vehicle.js";
 import { job, getAllJobs, billing, jobInfo } from "../controllers/jobs.js";
 import { TotalNumbersClient } from "../controllers/dashboarb.js";
 import { appointmentsDatesList } from "../controllers/appointmentsdates.js";
 import { validateUUID } from "../middlewares/uuidValidation.js";
 const Router = express.Router();
-Router.use(authenticateMiddleware);
+Router.use(authenticateMiddleware, clientChecker);
 
 // authenticated middleware should read authentication middleware (layer 1)
 

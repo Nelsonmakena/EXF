@@ -1,8 +1,4 @@
-import {
-  asyncThunkCreator,
-  createAsyncThunk,
-  createSlice,
-} from "@reduxjs/toolkit";
+import { asyncThunkCreator, createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 
 const initialState = {
@@ -30,30 +26,23 @@ export const getClientJobs = createAsyncThunk("/serviceList", async () => {
 });
 
 //client jon info
-export const clientJobInfo = createAsyncThunk(
-  "/client-job-info",
-  async (job_id) => {
-    console.log(job_id);
+export const clientJobInfo = createAsyncThunk("/client-job-info", async (job_id) => {
+  const response = await axios.get(`/api/client/jobs/${job_id}`, {
+    withCredentials: true,
+  });
+  console.log(response);
 
-    const response = await axios.get(`/api/client/jobs/${job_id}`, {
-      withCredentials: true,
-    });
-
-    return response.data;
-  },
-);
+  return response.data;
+});
 
 //admin
 //in progress job list
-export const getInprogressJobs = createAsyncThunk(
-  "/admin/in-progress",
-  async () => {
-    const response = await axios.get("/api/admin/in-progress", {
-      withCredentials: true,
-    });
-    return response.data;
-  },
-);
+export const getInprogressJobs = createAsyncThunk("/admin/in-progress", async () => {
+  const response = await axios.get("/api/admin/in-progress", {
+    withCredentials: true,
+  });
+  return response.data;
+});
 
 // getting list of all pending jobs
 export const getJobList = createAsyncThunk("/admin/jobs", async () => {
@@ -88,15 +77,12 @@ export const jobInfo = createAsyncThunk("/job-info", async (job_id) => {
 
 ///worker
 //getting job list of assigned jobs
-export const assignedJobsList = createAsyncThunk(
-  "/worker/assigned",
-  async () => {
-    const response = await axios.get("/api/worker/jobs", {
-      withCredentials: true,
-    });
-    return response.data;
-  },
-);
+export const assignedJobsList = createAsyncThunk("/worker/assigned", async () => {
+  const response = await axios.get("/api/worker/jobs", {
+    withCredentials: true,
+  });
+  return response.data;
+});
 
 //getting job list of in progress jobs
 export const myJobList = createAsyncThunk("/worker/inprogress", async () => {
@@ -107,23 +93,20 @@ export const myJobList = createAsyncThunk("/worker/inprogress", async () => {
 });
 
 // accepting a job
-export const acceptJob = createAsyncThunk(
-  "/worker/accept",
-  async (assignmentId) => {
-    console.log(assignmentId);
+export const acceptJob = createAsyncThunk("/worker/accept", async (assignmentId) => {
+  console.log(assignmentId);
 
-    const response = await axios.post(
-      "/api/worker/accept",
-      {
-        assignment_id: assignmentId,
-      },
-      {
-        withCredentials: true,
-      },
-    );
-    return response.data;
-  },
-);
+  const response = await axios.post(
+    "/api/worker/accept",
+    {
+      assignment_id: assignmentId,
+    },
+    {
+      withCredentials: true,
+    },
+  );
+  return response.data;
+});
 
 const jobSlice = createSlice({
   name: "jobs",
@@ -145,9 +128,7 @@ const jobSlice = createSlice({
       })
 
       .addCase(acceptJob.fulfilled, (state, action) => {
-        state.jobsList.filter(
-          (item) => item.job_services_id !== action.payload.job_services_id,
-        );
+        state.jobsList.filter((item) => item.job_services_id !== action.payload.job_services_id);
       })
       .addCase(getInprogressJobs.fulfilled, (state, action) => {
         state.inProgress = action.payload.data;
@@ -156,7 +137,9 @@ const jobSlice = createSlice({
         state.jobInformation = action.payload.data;
       })
       .addCase(clientJobInfo.fulfilled, (state, action) => {
-        state.jobInformation = action.payload.data;
+        if (action.payload.data && action.payload.success) {
+          state.jobInformation = action.payload.data;
+        }
       });
   },
 });

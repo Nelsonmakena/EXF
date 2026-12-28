@@ -21,10 +21,10 @@ export const job = async (req, res) => {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
-    const checkJob = await client.query(
-      "SELECT job_id FROM jobs WHERE vehicle_id = $1 AND job_current_status <> $2",
-      [vehicle_id, "completed"],
-    );
+    const checkJob = await client.query("SELECT job_id FROM jobs WHERE vehicle_id = $1 AND job_current_status <> $2", [
+      vehicle_id,
+      "completed",
+    ]);
 
     if (checkJob.rows.length > 0) {
       job_id = checkJob.rows[0].job_id;
@@ -47,13 +47,11 @@ export const job = async (req, res) => {
         message: "service already in progress",
       });
     }
-    const servicesJobs = await client.query(
-      "INSERT INTO job_services ( service_id ,job_id ) VALUES ($1,$2)",
-      [service_id, job_id],
-    );
-    const garageSlot = await client.query("SELECT * FROM vehicle_in_garage WHERE job_id = $1", [
+    const servicesJobs = await client.query("INSERT INTO job_services ( service_id ,job_id ) VALUES ($1,$2)", [
+      service_id,
       job_id,
     ]);
+    const garageSlot = await client.query("SELECT * FROM vehicle_in_garage WHERE job_id = $1", [job_id]);
     if (garageSlot.rows.length == 0) {
       await client.query("INSERT INTO vehicle_in_garage (job_id ) VALUES ($1) ", [job_id]);
     }
@@ -84,22 +82,27 @@ export const getAllJobs = async (req, res) => {
 // getting details for a specific job client
 
 export const jobInfo = async (req, res) => {
+  const { client_id } = req.userinfo;
   const { job_id } = req.params;
+
   if (!job_id) {
     return res.status(400).json({ success: false, message: "job id misssing " });
   }
 
   const jobDetails = await pool.query(
     `SELECT * 
-      FROM job_services 
-      JOIN jobs ON job_services.job_id = jobs.job_id 
-      JOIN services ON services.service_id=job_services.service_id 
-      LEFT JOIN service_assignment ON service_assignment.job_services_id=job_services.job_services_id
-        LEFT JOIN employee ON employee.employee_id = service_assignment.employee_id
-       JOIN vehicle ON vehicle.vehicle_id=jobs.vehicle_id 
-       WHERE job_services.job_id=$1 `,
-    [job_id],
+      FROM job_services js
+      JOIN jobs j ON js.job_id = j.job_id 
+      JOIN services s  ON s.service_id=js.service_id 
+      LEFT JOIN service_assignment sa ON sa.job_services_id=js.job_services_id
+      LEFT JOIN employee e  ON e.employee_id = sa.employee_id
+      JOIN vehicle v ON v.vehicle_id=j.vehicle_id
+             WHERE js.job_id=$1  AND v.client_id = $2  `,
+    [job_id, client_id],
   );
+  if (jobDetails.rows.length === 0) {
+    return res.status(400).json({ success: false, message: "job info not found" });
+  }
   const results = jobDetails.rows.reduce((acc, item) => {
     if (!acc.job_id) {
       acc.job_id = item.job_id;
@@ -173,9 +176,7 @@ export const billing = async (req, res) => {
 
   is_it_billed = true;
   for (const item in billingItems.rows) {
-    const updateBillingStatus = await pool.query("UPDATE jobs SET is_it_billed =$1 ", [
-      is_it_billed,
-    ]);
+    const updateBillingStatus = await pool.query("UPDATE jobs SET is_it_billed =$1 ", [is_it_billed]);
   }
 
   res.status(200).json({
@@ -461,10 +462,9 @@ export const assignJob = async (req, res) => {
     });
   }
 
-  const checkAssigned = await pool.query(
-    "SELECT * FROM service_assignment WHERE  job_services_id= $1",
-    [job_services_id],
-  );
+  const checkAssigned = await pool.query("SELECT * FROM service_assignment WHERE  job_services_id= $1", [
+    job_services_id,
+  ]);
 
   if (checkAssigned.rows.length > 0) {
     return res.status(400).json({ success: false, message: "service already assigned" });
@@ -475,10 +475,9 @@ export const assignJob = async (req, res) => {
     [job_services_id, employee_id],
   );
 
-  let findEmployee = await pool.query(
-    "SELECT employee_id, first_name,last_name FROM employee WHERE employee_id =$1",
-    [assignJob.rows[0].employee_id],
-  );
+  let findEmployee = await pool.query("SELECT employee_id, first_name,last_name FROM employee WHERE employee_id =$1", [
+    assignJob.rows[0].employee_id,
+  ]);
   res.status(200).json({
     success: true,
     message: `job assigned to ${findEmployee.rows[0].first_name + findEmployee.rows[0].last_name}`,

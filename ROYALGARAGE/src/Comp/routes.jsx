@@ -14,51 +14,25 @@ import AdminLogin from "@/pages/ADMIN/pages/Adminlogin";
 import { Spinner } from "@/components/ui/spinner";
 
 //team-leader-routes
-const TeamLeaderIndex = lazy(
-  () => import("@/pages/employee-module/teamleader/index"),
-);
-const TeamHome = lazy(
-  () => import("@/pages/employee-module/teamleader/pages/home"),
-);
+const TeamLeaderIndex = lazy(() => import("@/pages/employee-module/teamleader/index"));
+const TeamHome = lazy(() => import("@/pages/employee-module/teamleader/pages/home"));
 
 //assessments module routes
-const AssessmentIndex = lazy(
-  () => import("@/pages/employee-module/Assessments/index"),
-);
-const AssessmentHome = lazy(
-  () => import("@/pages/employee-module/Assessments/pages/home"),
-);
-const AssessmentVehicles = lazy(
-  () => import("@/pages/employee-module/Assessments/pages/vehicles"),
-);
-const AssessmentClient = lazy(
-  () => import("@/pages/employee-module/Assessments/pages/client"),
-);
-const AssessmentSingleVehicle = lazy(
-  () => import("@/pages/employee-module/Assessments/pages/single_vehicle"),
-);
+const AssessmentIndex = lazy(() => import("@/pages/employee-module/Assessments/index"));
+const AssessmentHome = lazy(() => import("@/pages/employee-module/Assessments/pages/home"));
+const AssessmentVehicles = lazy(() => import("@/pages/employee-module/Assessments/pages/vehicles"));
+const AssessmentClient = lazy(() => import("@/pages/employee-module/Assessments/pages/client"));
+const AssessmentSingleVehicle = lazy(() => import("@/pages/employee-module/Assessments/pages/single_vehicle"));
 
 ///system
 const SystemIndex = lazy(() => import("@/pages/system/index"));
-const EmployeeRoles = lazy(
-  () => import("@/pages/system/accountsMangament/employee-role"),
-);
-const EmployeePositions = lazy(
-  () => import("@/pages/system/accountsMangament/employee-postions"),
-);
-const AccountsRoles = lazy(
-  () => import("@/pages/system/accountsMangament/accounts-role"),
-);
-const Accounts = lazy(
-  () => import("@/pages/system/accountsMangament/accounts"),
-);
-const Account = lazy(
-  () => import("@/pages/system/accountsMangament/singleaccountpage"),
-);
+const EmployeeRoles = lazy(() => import("@/pages/system/accountsMangament/employee-role"));
+const EmployeePositions = lazy(() => import("@/pages/system/accountsMangament/employee-postions"));
+const AccountsRoles = lazy(() => import("@/pages/system/accountsMangament/accounts-role"));
+const Accounts = lazy(() => import("@/pages/system/accountsMangament/accounts"));
+const Account = lazy(() => import("@/pages/system/accountsMangament/singleaccountpage"));
 const SystemDashboard = lazy(() => import("@/pages/system/dashboard"));
-const SystemServiceCategories = lazy(
-  () => import("@/pages/system/serviceManagment/serviceCategories"),
-);
+const SystemServiceCategories = lazy(() => import("@/pages/system/serviceManagment/serviceCategories"));
 
 // Common
 const Template = lazy(() => import("../pages/Common"));
@@ -76,58 +50,32 @@ const ClientServices = lazy(() => import("../pages/clients/ClientServices"));
 const ProfileEdit = lazy(() => import("../pages/clients/ProfileEdit"));
 const Cart = lazy(() => import("./cart"));
 const Shop = lazy(() => import("../pages/clients/shop"));
-const ClientJob = lazy(() => import("@/pages/clients/clientJob"));
+const ClientJob = lazy(() => import("@/pages/clients/clientJobDetails"));
 
 // Admin
 const AdminHome = lazy(() => import("../pages/ADMIN/pages/adminhome"));
-const AdminViewProducts = lazy(
-  () => import("@/pages/ADMIN/pages/Adminproducts"),
-);
-const AdminViewServices = lazy(
-  () => import("@/pages/ADMIN/pages/Adminservices"),
-);
-const ServiceCategories = lazy(
-  () => import("@/pages/ADMIN/pages/catalog/servicecategory"),
-);
-const WorkerView = lazy(
-  () => import("@/pages/ADMIN/pages/managment/workerview"),
-);
+const AdminViewProducts = lazy(() => import("@/pages/ADMIN/pages/Adminproducts"));
+const AdminViewServices = lazy(() => import("@/pages/ADMIN/pages/Adminservices"));
+const ServiceCategories = lazy(() => import("@/pages/ADMIN/pages/catalog/servicecategory"));
+const WorkerView = lazy(() => import("@/pages/ADMIN/pages/managment/workerview"));
 const JobList = lazy(() => import("../pages/ADMIN/pages/joblist"));
 const RolesView = lazy(() => import("@/pages/ADMIN/pages/managment/roles"));
 const AdminJobCard = lazy(() => import("@/pages/ADMIN/pages/adminJobCard"));
 const InprogressJobs = lazy(() => import("../pages/ADMIN/pages/inProgresJobs"));
 const Messages = lazy(() => import("../pages/ADMIN/pages/messages"));
 const SingleMessage = lazy(() => import("../pages/ADMIN/pages/singlemessage"));
-const ClientsView = lazy(
-  () => import("../pages/ADMIN/pages/managment/clientsview"),
-);
-const ClientInfoView = lazy(
-  () => import("@/pages/ADMIN/pages/managment/clientinfoView"),
-);
+const ClientsView = lazy(() => import("../pages/ADMIN/pages/managment/clientsview"));
+const ClientInfoView = lazy(() => import("@/pages/ADMIN/pages/managment/clientinfoView"));
 
 // Worker
-const WorkerTemplate = lazy(
-  () => import("@/pages/employee-module/normal-employee/index"),
-);
+const WorkerTemplate = lazy(() => import("@/pages/employee-module/normal-employee/index"));
 
-const EmployeeProfileEdit = lazy(
-  () => import("../pages/employee-module/employeeProfileEdit"),
-);
-const WkJobs = lazy(
-  () => import("@/pages/employee-module/normal-employee/pages/jobs"),
-);
-const WkMessages = lazy(
-  () => import("@/pages/employee-module/normal-employee/pages/messages"),
-);
-const WkJobCard = lazy(
-  () => import("@/pages/employee-module/normal-employee/pages/jobcard"),
-);
-const WkSchedule = lazy(
-  () => import("@/pages/employee-module/normal-employee/pages/schedule"),
-);
-const WorkerDashboard = lazy(
-  () => import("@/pages/employee-module/normal-employee/pages/dashbaord"),
-);
+const EmployeeProfileEdit = lazy(() => import("../pages/employee-module/employeeProfileEdit"));
+const WkJobs = lazy(() => import("@/pages/employee-module/normal-employee/pages/jobs"));
+const WkMessages = lazy(() => import("@/pages/employee-module/normal-employee/pages/messages"));
+const WkJobCard = lazy(() => import("@/pages/employee-module/normal-employee/pages/jobcard"));
+const WkSchedule = lazy(() => import("@/pages/employee-module/normal-employee/pages/schedule"));
+const WorkerDashboard = lazy(() => import("@/pages/employee-module/normal-employee/pages/dashbaord"));
 
 // Authentication
 const Authenticated = lazy(() => import("./authenication/auth"));
@@ -238,10 +186,7 @@ export default function AppRoutes() {
             <Route path="accounts" element={<Accounts />} />
             <Route path="accounts/:account_id" element={<Account />} />
             <Route path="accounts-roles" element={<AccountsRoles />} />
-            <Route
-              path="service-categories"
-              element={<SystemServiceCategories />}
-            />
+            <Route path="service-categories" element={<SystemServiceCategories />} />
           </Route>
         </Route>
 
@@ -282,10 +227,7 @@ export default function AppRoutes() {
           <Route path="home" />
           <Route path="vehicle" element={<AssessmentVehicles />} />
           <Route path="client" element={<AssessmentClient />} />
-          <Route
-            path="vehicle/:garage_id"
-            element={<AssessmentSingleVehicle />}
-          />
+          <Route path="vehicle/:garage_id" element={<AssessmentSingleVehicle />} />
           <Route path="profile-edit" element={<EmployeeProfileEdit />} />
         </Route>
         {/* 404 */}

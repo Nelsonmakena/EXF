@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { pool } from "../../Db.js";
+import { ENV } from "../../env.js";
 
 const initializeSystem = async () => {
   try {
@@ -9,7 +10,7 @@ const initializeSystem = async () => {
       return;
     }
 
-    const defaultPassword = "1234";
+    const defaultPassword = ENV.DEFAULT_PASSWORD;
     const passwordHash = await bcrypt.hash(defaultPassword, 10);
 
     await pool.query(
